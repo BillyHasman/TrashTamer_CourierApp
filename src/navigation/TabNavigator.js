@@ -1,8 +1,8 @@
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs'
 import { NAVIGATION_PATH } from './NavigationPath'
-import DashboardScreen from '../screens/DashboardScreen'
-import TransactionScreen from '../screens/TransactionScreen'
-import ProfileScreen from '../screens/ProfileScreen'
+import DashboardScreen from '../screens/Dashboard/DashboardScreen'
+import TransactionScreen from '../screens/Transaction/TransactionScreen'
+import ProfileScreen from '../screens/Profile/ProfileScreen'
 import { StyleSheet } from 'react-native'
 import { MaterialIcons } from '@expo/vector-icons'
 import { COLORS } from '../styles/colors'
@@ -77,7 +77,7 @@ const styles = StyleSheet.create({
     height: 60,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingTop: 10,
+    paddingTop: 5,
   },
 })
 
