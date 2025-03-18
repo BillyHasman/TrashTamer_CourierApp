@@ -1,5 +1,5 @@
 import { StyleSheet } from 'react-native'
-import { COLORS } from '../styles/colors'
+import { COLORS } from '../../styles/colors'
 
 export const styles = StyleSheet.create({
   container: {
@@ -141,6 +141,12 @@ export const styles = StyleSheet.create({
     paddingVertical: 0,
     width: 40,
     textAlign: 'right',
+  },
+  disabledInput: {
+    color: COLORS.darkGray,
+    borderBottomColor: COLORS.lightGray,
+    backgroundColor: COLORS.lightGray,
+    opacity: 0.7,
   },
   unitText: {
     fontSize: 14,

@@ -1,4 +1,6 @@
-import React, { useState } from 'react'
+'use client'
+
+import { useState } from 'react'
 import {
   View,
   Text,
@@ -13,7 +15,7 @@ import {
 import { styles } from './TransactionDetailScreen.styles'
 import { useNavigation, useRoute } from '@react-navigation/native'
 import { MaterialIcons } from '@expo/vector-icons'
-import { COLORS } from '../styles/colors'
+import { COLORS } from '../../styles/colors'
 
 const TransactionDetailScreen = () => {
   const navigation = useNavigation()
@@ -22,12 +24,10 @@ const TransactionDetailScreen = () => {
     route.params.transaction
   )
 
-  // Modal states
   const [deleteModalVisible, setDeleteModalVisible] = useState(false)
   const [submitModalVisible, setSubmitModalVisible] = useState(false)
   const [itemToDelete, setItemToDelete] = useState(null)
 
-  // State for editable weights
   const [weights, setWeights] = useState(
     transactionData.details.reduce((acc, detail) => {
       acc[detail.id] = '2.5'
@@ -73,9 +73,41 @@ const TransactionDetailScreen = () => {
 
   const confirmSubmit = () => {
     setSubmitModalVisible(false)
-    // Handle submit logic here
     Alert.alert('Success', 'Transaction submitted successfully')
     navigation.goBack()
+  }
+
+  // Check if status is pending or completed
+  const isStatusPendingOrCompleted =
+    transactionData.status === 'pending' ||
+    transactionData.status === 'completed'
+
+  // Format status text based on status value
+  const getStatusText = (status) => {
+    switch (status) {
+      case 'pending':
+        return 'Pending'
+      case 'onProgress':
+        return 'On Progress'
+      case 'completed':
+        return 'Completed'
+      default:
+        return status
+    }
+  }
+
+  // Get status color based on status value
+  const getStatusColor = (status) => {
+    switch (status) {
+      case 'pending':
+        return COLORS.darkGray
+      case 'onProgress':
+        return COLORS.warning
+      case 'completed':
+        return COLORS.success
+      default:
+        return COLORS.darkGray
+    }
   }
 
   return (
@@ -94,8 +126,20 @@ const TransactionDetailScreen = () => {
         {/* User Information Card */}
         <View style={styles.card}>
           <View style={styles.statusContainer}>
-            <View style={styles.statusIndicator} />
-            <Text style={styles.statusText}>On Progress</Text>
+            <View
+              style={[
+                styles.statusIndicator,
+                { backgroundColor: getStatusColor(transactionData.status) },
+              ]}
+            />
+            <Text
+              style={[
+                styles.statusText,
+                { color: getStatusColor(transactionData.status) },
+              ]}
+            >
+              {getStatusText(transactionData.status)}
+            </Text>
           </View>
 
           <Text style={styles.cardTitle}>User Information</Text>
@@ -128,13 +172,19 @@ const TransactionDetailScreen = () => {
             <View key={detail.id} style={styles.detailCard}>
               <View style={styles.detailHeader}>
                 <Text style={styles.categoryName}>{detail.category}</Text>
-                <TouchableOpacity
-                  style={styles.deleteButton}
-                  onPress={() => handleDeleteItem(detail.id)}
-                >
-                  <MaterialIcons name='delete' size={16} color={COLORS.white} />
-                  <Text style={styles.deleteButtonText}>Delete</Text>
-                </TouchableOpacity>
+                {!isStatusPendingOrCompleted && (
+                  <TouchableOpacity
+                    style={styles.deleteButton}
+                    onPress={() => handleDeleteItem(detail.id)}
+                  >
+                    <MaterialIcons
+                      name='delete'
+                      size={16}
+                      color={COLORS.white}
+                    />
+                    <Text style={styles.deleteButtonText}>Delete</Text>
+                  </TouchableOpacity>
+                )}
               </View>
 
               <View style={styles.detailRow}>
@@ -148,12 +198,16 @@ const TransactionDetailScreen = () => {
                 </View>
                 <View style={styles.inputContainer}>
                   <TextInput
-                    style={styles.weightInput}
+                    style={[
+                      styles.weightInput,
+                      isStatusPendingOrCompleted && styles.disabledInput,
+                    ]}
                     value={weights[detail.id]}
                     onChangeText={(value) =>
                       handleWeightChange(detail.id, value)
                     }
                     keyboardType='decimal-pad'
+                    editable={!isStatusPendingOrCompleted}
                   />
                   <Text style={styles.unitText}>kg</Text>
                 </View>
@@ -178,10 +232,13 @@ const TransactionDetailScreen = () => {
           ))}
         </View>
 
-        <TouchableOpacity style={styles.submitButton} onPress={handleSubmit}>
-          <MaterialIcons name='check-circle' size={20} color={COLORS.white} />
-          <Text style={styles.submitButtonText}>Submit Pickup</Text>
-        </TouchableOpacity>
+        {/* Submit Button - Only show for onProgress status */}
+        {transactionData.status === 'onProgress' && (
+          <TouchableOpacity style={styles.submitButton} onPress={handleSubmit}>
+            <MaterialIcons name='check-circle' size={20} color={COLORS.white} />
+            <Text style={styles.submitButtonText}>Submit Pickup</Text>
+          </TouchableOpacity>
+        )}
       </ScrollView>
 
       {/* Delete Confirmation Modal */}

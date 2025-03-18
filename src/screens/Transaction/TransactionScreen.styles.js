@@ -1,5 +1,5 @@
 import { StyleSheet } from 'react-native'
-import { COLORS } from '../styles/colors'
+import { COLORS } from '../../styles/colors'
 
 export const styles = StyleSheet.create({
   container: {
@@ -25,23 +25,26 @@ export const styles = StyleSheet.create({
     color: COLORS.white,
     marginBottom: 4,
   },
+  totalTransactions: {
+    fontSize: 14,
+    fontWeight: 'bold',
+    color: COLORS.white,
+    backgroundColor: 'rgba(255, 255, 255, 0.2)',
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 12,
+  },
   headerSubtitle: {
     fontSize: 14,
     color: COLORS.white,
-    opacity: 0.8,
-  },
-  profileImage: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    borderWidth: 2,
-    borderColor: COLORS.white,
+    opacity: 0.9,
+    marginTop: 4,
   },
   tabContainer: {
     flexDirection: 'row',
     backgroundColor: COLORS.white,
     marginHorizontal: 20,
-    marginTop: -20,
+    marginTop: 20,
     borderRadius: 15,
     padding: 8,
     shadowColor: COLORS.black,
@@ -77,7 +80,7 @@ export const styles = StyleSheet.create({
     padding: 20,
   },
   listContent: {
-    paddingBottom: 90, // Add padding for bottom navigation
+    paddingBottom: 90,
   },
   emptyContainer: {
     flex: 1,

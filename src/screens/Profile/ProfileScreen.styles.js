@@ -1,5 +1,5 @@
 import { StyleSheet } from 'react-native'
-import { COLORS } from '../styles/colors'
+import { COLORS } from '../../styles/colors'
 
 export const styles = StyleSheet.create({
   container: {
@@ -20,13 +20,13 @@ export const styles = StyleSheet.create({
     color: COLORS.white,
   },
   scrollContent: {
-    paddingBottom: 90, // Add padding for bottom navigation
+    paddingBottom: 90,
   },
   profileSection: {
     alignItems: 'center',
     backgroundColor: COLORS.white,
     marginHorizontal: 20,
-    marginTop: -20,
+    marginTop: 20,
     borderRadius: 15,
     padding: 20,
     shadowColor: COLORS.black,
@@ -45,6 +45,11 @@ export const styles = StyleSheet.create({
     borderRadius: 50,
     borderWidth: 3,
     borderColor: COLORS.primary,
+  },
+  headerSubtitle: {
+    fontSize: 14,
+    color: COLORS.white,
+    opacity: 0.8,
   },
   editImageButton: {
     position: 'absolute',
@@ -69,32 +74,6 @@ export const styles = StyleSheet.create({
     fontSize: 14,
     color: COLORS.darkGray,
     marginBottom: 20,
-  },
-  statsRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-around',
-    width: '100%',
-    paddingVertical: 10,
-  },
-  statItem: {
-    alignItems: 'center',
-    flex: 1,
-  },
-  statNumber: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    color: COLORS.primary,
-    marginBottom: 4,
-  },
-  statLabel: {
-    fontSize: 12,
-    color: COLORS.darkGray,
-  },
-  statDivider: {
-    width: 1,
-    height: '80%',
-    backgroundColor: COLORS.lightGray,
-    alignSelf: 'center',
   },
   infoSection: {
     backgroundColor: COLORS.white,
@@ -176,5 +155,77 @@ export const styles = StyleSheet.create({
     fontWeight: 'bold',
     fontSize: 16,
     marginLeft: 8,
+  },
+  // Modal styles
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  modalContainer: {
+    backgroundColor: COLORS.white,
+    borderRadius: 20,
+    width: '85%',
+    padding: 20,
+    alignItems: 'center',
+    shadowColor: COLORS.black,
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.25,
+    shadowRadius: 4,
+    elevation: 5,
+  },
+  modalIconContainer: {
+    width: 70,
+    height: 70,
+    borderRadius: 35,
+    backgroundColor: COLORS.danger,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: 20,
+  },
+  modalTitle: {
+    fontSize: 20,
+    fontWeight: 'bold',
+    color: COLORS.black,
+    marginBottom: 10,
+  },
+  modalMessage: {
+    fontSize: 14,
+    color: COLORS.darkGray,
+    textAlign: 'center',
+    marginBottom: 20,
+    lineHeight: 20,
+  },
+  modalButtonsContainer: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    width: '100%',
+  },
+  modalCancelButton: {
+    flex: 1,
+    backgroundColor: COLORS.lightGray,
+    borderRadius: 8,
+    paddingVertical: 12,
+    marginRight: 8,
+    alignItems: 'center',
+  },
+  modalCancelButtonText: {
+    fontSize: 16,
+    fontWeight: 'bold',
+    color: COLORS.darkGray,
+  },
+  modalConfirmButton: {
+    flex: 1,
+    backgroundColor: COLORS.danger,
+    borderRadius: 8,
+    paddingVertical: 12,
+    marginLeft: 8,
+    alignItems: 'center',
+  },
+  modalConfirmButtonText: {
+    fontSize: 16,
+    fontWeight: 'bold',
+    color: COLORS.white,
   },
 })

@@ -1,3 +1,5 @@
+'use client'
+
 import {
   View,
   Text,
@@ -6,28 +8,28 @@ import {
   Image,
   TouchableOpacity,
   ScrollView,
-  Alert,
+  Modal,
 } from 'react-native'
 import { styles } from './ProfileScreen.styles'
-import { courier } from '../data/DummyData/courier'
+import { courier } from '../../data/DummyData/courier'
 import { MaterialIcons } from '@expo/vector-icons'
-import { COLORS } from '../styles/colors'
+import { COLORS } from '../../styles/colors'
+import { useState } from 'react'
 
 const ProfileScreen = ({ navigation }) => {
+  const [signOutModalVisible, setSignOutModalVisible] = useState(false)
+
   const handleSignOut = () => {
-    Alert.alert('Sign Out', 'Are you sure you want to sign out?', [
-      {
-        text: 'Cancel',
-        style: 'cancel',
-      },
-      {
-        text: 'Sign Out',
-        onPress: () => {
-          // Handle sign out logic here
-          Alert.alert('Success', 'You have been signed out')
-        },
-      },
-    ])
+    setSignOutModalVisible(true)
+  }
+
+  const confirmSignOut = () => {
+    setSignOutModalVisible(false)
+    // Navigate to Login screen
+    navigation.reset({
+      index: 0,
+      routes: [{ name: 'Login' }],
+    })
   }
 
   const formatDate = (dateString) => {
@@ -40,7 +42,8 @@ const ProfileScreen = ({ navigation }) => {
       <StatusBar barStyle='light-content' backgroundColor={COLORS.primary} />
 
       <View style={styles.header}>
-        <Text style={styles.headerTitle}>Profile</Text>
+        <Text style={styles.headerTitle}>My Profile</Text>
+        <Text style={styles.headerSubtitle}>Manage your profile data</Text>
       </View>
 
       <ScrollView
@@ -53,30 +56,13 @@ const ProfileScreen = ({ navigation }) => {
               source={{ uri: courier.image }}
               style={styles.profileImage}
             />
-            <TouchableOpacity style={styles.editImageButton}>
+            {/* <TouchableOpacity style={styles.editImageButton}>
               <MaterialIcons name='camera-alt' size={20} color={COLORS.white} />
-            </TouchableOpacity>
+            </TouchableOpacity> */}
           </View>
 
           <Text style={styles.profileName}>{courier.fullname}</Text>
           <Text style={styles.profileRole}>Courier</Text>
-
-          <View style={styles.statsRow}>
-            <View style={styles.statItem}>
-              <Text style={styles.statNumber}>124</Text>
-              <Text style={styles.statLabel}>Pickups</Text>
-            </View>
-            <View style={styles.statDivider} />
-            <View style={styles.statItem}>
-              <Text style={styles.statNumber}>4.8</Text>
-              <Text style={styles.statLabel}>Rating</Text>
-            </View>
-            <View style={styles.statDivider} />
-            <View style={styles.statItem}>
-              <Text style={styles.statNumber}>6</Text>
-              <Text style={styles.statLabel}>Months</Text>
-            </View>
-          </View>
         </View>
 
         <View style={styles.infoSection}>
@@ -142,7 +128,12 @@ const ProfileScreen = ({ navigation }) => {
         </View>
 
         <View style={styles.actionButtons}>
-          <TouchableOpacity style={styles.editProfileButton}>
+          <TouchableOpacity
+            style={styles.editProfileButton}
+            onPress={() =>
+              navigation.navigate('EditProfile', { profile: courier })
+            }
+          >
             <MaterialIcons name='edit' size={20} color={COLORS.white} />
             <Text style={styles.editProfileText}>Edit Profile</Text>
           </TouchableOpacity>
@@ -156,6 +147,42 @@ const ProfileScreen = ({ navigation }) => {
           </TouchableOpacity>
         </View>
       </ScrollView>
+
+      {/* Sign Out Confirmation Modal */}
+      <Modal
+        animationType='fade'
+        transparent={true}
+        visible={signOutModalVisible}
+        onRequestClose={() => setSignOutModalVisible(false)}
+      >
+        <View style={styles.modalOverlay}>
+          <View style={styles.modalContainer}>
+            <View style={styles.modalIconContainer}>
+              <MaterialIcons name='logout' size={40} color={COLORS.white} />
+            </View>
+            <Text style={styles.modalTitle}>Sign Out</Text>
+            <Text style={styles.modalMessage}>
+              Are you sure you want to sign out from your account?
+            </Text>
+
+            <View style={styles.modalButtonsContainer}>
+              <TouchableOpacity
+                style={styles.modalCancelButton}
+                onPress={() => setSignOutModalVisible(false)}
+              >
+                <Text style={styles.modalCancelButtonText}>Cancel</Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                style={styles.modalConfirmButton}
+                onPress={confirmSignOut}
+              >
+                <Text style={styles.modalConfirmButtonText}>Sign Out</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
     </SafeAreaView>
   )
 }

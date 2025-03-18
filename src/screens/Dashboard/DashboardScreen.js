@@ -11,12 +11,12 @@ import {
   StatusBar,
 } from 'react-native'
 import { styles } from './DashboardScreen.styles'
-import TransactionCard from '../components/TransactionCard'
-import { transactions } from '../data/DummyData/transactions'
-import { courier } from '../data/DummyData/courier'
+import TransactionCard from '../../components/TransactionCard'
+import { transactions } from '../../data/DummyData/transactions'
+import { courier } from '../../data/DummyData/courier'
 import { MaterialIcons } from '@expo/vector-icons'
-import { COLORS } from '../styles/colors'
-import { NAVIGATION_PATH } from '../navigation/NavigationPath'
+import { COLORS } from '../../styles/colors'
+import { NAVIGATION_PATH } from '../../navigation/NavigationPath'
 
 const DashboardScreen = ({ navigation }) => {
   const [greeting, setGreeting] = useState('')

@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import {
   View,
   Text,
@@ -8,14 +8,12 @@ import {
   StatusBar,
   TouchableOpacity,
   FlatList,
-  Image,
 } from 'react-native'
 import { styles } from './TransactionScreen.styles'
-import { transactions } from '../data/DummyData/transactions'
-import { courier } from '../data/DummyData/courier'
-import TransactionCard from '../components/TransactionCard'
+import { transactions } from '../../data/DummyData/transactions'
+import TransactionCard from '../../components/TransactionCard'
 import { MaterialIcons } from '@expo/vector-icons'
-import { COLORS } from '../styles/colors'
+import { COLORS } from '../../styles/colors'
 
 const TransactionScreen = ({ route }) => {
   const initialTab = route.params?.initialTab || 'active'
@@ -27,6 +25,21 @@ const TransactionScreen = ({ route }) => {
     if (activeTab === 'pending') return transaction.status === 'pending'
     return false
   })
+
+  const totalTransactions = transactions.length
+
+  const getTabDescription = (tab) => {
+    switch (tab) {
+      case 'pending':
+        return 'Ready to start your eco-friendly journey!'
+      case 'active':
+        return "You're making the world greener right now!"
+      case 'completed':
+        return 'Amazing work saving our planet!'
+      default:
+        return 'Manage your waste pickups'
+    }
+  }
 
   const renderTabButton = (tabName, label, icon) => {
     const isActive = activeTab === tabName
@@ -62,12 +75,14 @@ const TransactionScreen = ({ route }) => {
 
       <View style={styles.header}>
         <View style={styles.headerContent}>
-          <View>
-            <Text style={styles.headerTitle}>Transactions</Text>
-            <Text style={styles.headerSubtitle}>Manage your waste pickups</Text>
-          </View>
-          <Image source={{ uri: courier.image }} style={styles.profileImage} />
+          <Text style={styles.headerTitle}>Transactions</Text>
+          <Text style={styles.totalTransactions}>
+            {totalTransactions} Total
+          </Text>
         </View>
+        <Text style={styles.headerSubtitle}>
+          {getTabDescription(activeTab)}
+        </Text>
       </View>
 
       <View style={styles.tabContainer}>
