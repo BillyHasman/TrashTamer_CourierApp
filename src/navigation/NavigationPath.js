@@ -5,4 +5,6 @@ export const NAVIGATION_PATH = {
   // Screens
   DASHBOARD: 'Dashboard',
   TRANSACTION_DETAIL: 'TransactionDetail',
+  TRANSACTIONS: 'Transactions',
+  PROFILE: 'Profile',
 }

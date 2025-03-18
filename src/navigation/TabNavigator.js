@@ -1,6 +1,8 @@
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs'
 import { NAVIGATION_PATH } from './NavigationPath'
 import DashboardScreen from '../screens/DashboardScreen'
+import TransactionScreen from '../screens/TransactionScreen'
+import ProfileScreen from '../screens/ProfileScreen'
 import { StyleSheet } from 'react-native'
 import { MaterialIcons } from '@expo/vector-icons'
 import { COLORS } from '../styles/colors'
@@ -13,8 +15,9 @@ const TabNavigator = () => {
       screenOptions={{
         tabBarActiveTintColor: COLORS.primary,
         tabBarInactiveTintColor: COLORS.secondary,
-        tabBarStyle: styles.tabBar,
         headerShown: false,
+        tabBarStyle: styles.tabBar,
+        tabBarItemStyle: styles.tabBarItem,
       }}
     >
       <Tab.Screen
@@ -27,21 +30,54 @@ const TabNavigator = () => {
           ),
         }}
       />
+      <Tab.Screen
+        name={NAVIGATION_PATH.TRANSACTIONS}
+        component={TransactionScreen}
+        options={{
+          tabBarLabel: 'Transactions',
+          tabBarIcon: ({ color, size }) => (
+            <MaterialIcons name='receipt-long' color={color} size={size} />
+          ),
+        }}
+      />
+      <Tab.Screen
+        name='Profile'
+        component={ProfileScreen}
+        options={{
+          tabBarIcon: ({ color, size }) => (
+            <MaterialIcons name='person' color={color} size={size} />
+          ),
+        }}
+      />
     </Tab.Navigator>
   )
 }
 
 const styles = StyleSheet.create({
   tabBar: {
-    backgroundColor: '#FFFFFF',
-    borderTopWidth: 0,
-    elevation: 10,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: -2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
+    marginHorizontal: 20,
+    position: 'absolute',
+    bottom: 25,
+    left: 20,
+    right: 20,
+    elevation: 5,
+    backgroundColor: COLORS.white,
+    borderRadius: 30,
     height: 60,
-    paddingBottom: 5,
+    shadowColor: COLORS.black,
+    shadowOffset: {
+      width: 0,
+      height: 4,
+    },
+    shadowOpacity: 0.3,
+    shadowRadius: 4,
+    borderTopWidth: 0,
+  },
+  tabBarItem: {
+    height: 60,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingTop: 10,
   },
 })
 
