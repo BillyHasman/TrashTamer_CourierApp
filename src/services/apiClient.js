@@ -2,9 +2,8 @@ import axios from 'axios'
 import localStorage from '../utils/localStorage'
 
 const client = axios.create({
-  baseURL: 'http://10.10.103.81:8080/api/v1', // Cipta
-  timeout: 20000,
-  // baseURL: 'http://10.10.103.203:8080/api/v1', // Burhan
+  baseURL: 'http://10.10.103.81:8080/api/v1',
+  timeout: 10000,
 })
 
 client.interceptors.request.use(async (config) => {
@@ -13,6 +12,8 @@ client.interceptors.request.use(async (config) => {
       const token = await localStorage.getData('token')
       if (token) {
         config.headers.Authorization = `Bearer ${token}`
+      } else {
+        console.log('No token found in localStorage')
       }
     }
     if (
@@ -22,6 +23,8 @@ client.interceptors.request.use(async (config) => {
       !(config.data instanceof FormData)
     ) {
       config.headers['Content-Type'] = 'application/json'
+    } else if (config.data instanceof FormData) {
+      config.headers['Content-Type'] = 'multipart/form-data'
     }
     return config
   } catch (error) {
@@ -35,6 +38,12 @@ const apiClient = async ({ method, url, data = null }) => {
     const response = await client[method](url, data)
     return response.data
   } catch (error) {
+    console.error('API Client Error:', {
+      message: error.message,
+      config: error.config,
+      response: error.response?.data,
+      status: error.response?.status,
+    })
     throw error
   }
 }

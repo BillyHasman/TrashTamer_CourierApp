@@ -1,4 +1,6 @@
-import React, { useState } from 'react'
+'use client'
+
+import { useState } from 'react'
 import { useDispatch } from 'react-redux'
 import {
   View,
@@ -30,6 +32,7 @@ const EditProfileScreen = ({ route, navigation }) => {
   const [isUploading, setIsUploading] = useState(false)
   const [showDatePicker, setShowDatePicker] = useState(false)
   const [successModalVisible, setSuccessModalVisible] = useState(false)
+  const [imagePickerModalVisible, setImagePickerModalVisible] = useState(false)
 
   const [formData, setFormData] = useState({
     fullname: profile?.fullName || '',
@@ -119,60 +122,81 @@ const EditProfileScreen = ({ route, navigation }) => {
     }
   }
 
-  // Fungsi untuk mengunggah gambar profil
-  const handleImageUpload = async () => {
-    try {
-      // Meminta izin untuk mengakses galeri
-      const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync()
-      if (status !== 'granted') {
-        Alert.alert(
-          'Permission required',
-          'Please allow access to your photo library.'
-        )
-        return
-      }
+  const pickImage = async (source) => {
+    setImagePickerModalVisible(false)
 
-      // Membuka galeri untuk memilih gambar
-      const result = await ImagePicker.launchImageLibraryAsync({
-        mediaTypes: 'images',
-        allowsEditing: true,
-        aspect: [1, 1],
-        quality: 0.5,
+    let permissionResult
+    if (source === 'camera') {
+      permissionResult = await ImagePicker.requestCameraPermissionsAsync()
+    } else {
+      permissionResult = await ImagePicker.requestMediaLibraryPermissionsAsync()
+    }
+
+    if (permissionResult.status !== 'granted') {
+      Alert.alert(
+        'Permission required',
+        `Please allow access to your ${
+          source === 'camera' ? 'camera' : 'photo library'
+        }.`
+      )
+      return
+    }
+
+    let result
+    const options = {
+      mediaTypes: ImagePicker.MediaTypeOptions.Images,
+      allowsEditing: true,
+      aspect: [1, 1],
+      quality: 0.8,
+    }
+
+    if (source === 'camera') {
+      result = await ImagePicker.launchCameraAsync(options)
+    } else {
+      result = await ImagePicker.launchImageLibraryAsync(options)
+    }
+
+    if (!result.canceled) {
+      setIsUploading(true)
+
+      const uri = result.assets[0].uri
+      const fileName = uri.split('/').pop() || 'profile-image.jpg'
+      const match = /\.(\w+)$/.exec(fileName)
+      const type = match ? `image/${match[1]}` : 'image/jpeg'
+
+      const formData = new FormData()
+      formData.append('id', profile.id)
+      formData.append('image', {
+        uri: Platform.OS === 'ios' ? uri.replace('file://', '') : uri,
+        name: fileName,
+        type,
       })
 
-      if (!result.canceled) {
-        setIsUploading(true)
+      try {
+        const response = await courierService.updateCourierPictureProfile(
+          profile.id,
+          formData
+        )
 
-        const uri = result.assets[0].uri
-        const fileName = uri.split('/').pop() || 'profile-image.jpg'
-        const match = /\.(\w+)$/.exec(fileName)
-        const type = match ? `image/${match[1]}` : 'image/jpeg'
-
-        // Buat FormData untuk mengirim gambar
-        const formData = new FormData()
-        formData.append('id', profile.id)
-        formData.append('profileImage', {
-          uri,
-          name: fileName,
-          type,
-        })
-
-        // Kirim gambar ke server
-        await courierService.updateCourierPictureProfile(profile.id, formData)
-
-        // Update gambar profil di state
         setFormData((prevData) => ({
           ...prevData,
           profile_picture: uri,
         }))
 
         Alert.alert('Success', 'Profile image updated successfully!')
+      } catch (error) {
+        console.error('Error uploading image:', {
+          message: error.message,
+          response: error.response?.data,
+          status: error.response?.status,
+        })
+        Alert.alert(
+          'Error',
+          error.response?.data?.message || 'Failed to upload image'
+        )
+      } finally {
+        setIsUploading(false)
       }
-    } catch (error) {
-      console.error('Error uploading image:', error)
-      Alert.alert('Error', 'Failed to upload image')
-    } finally {
-      setIsUploading(false)
     }
   }
 
@@ -221,7 +245,8 @@ const EditProfileScreen = ({ route, navigation }) => {
 
           <TouchableOpacity
             style={styles.changePhotoButton}
-            onPress={handleImageUpload}
+            onPress={() => setImagePickerModalVisible(true)}
+            disabled={isUploading}
           >
             <MaterialIcons name='camera-alt' size={20} color={COLORS.white} />
             <Text style={styles.changePhotoText}>
@@ -398,6 +423,69 @@ const EditProfileScreen = ({ route, navigation }) => {
               }}
             >
               <Text style={styles.modalButtonText}>Done</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
+
+      {/* Image Picker Modal */}
+      <Modal
+        animationType='fade'
+        transparent={true}
+        visible={imagePickerModalVisible}
+        onRequestClose={() => setImagePickerModalVisible(false)}
+      >
+        <View style={styles.modalOverlay}>
+          <View style={styles.imagePickerModalContainer}>
+            <Text style={styles.imagePickerModalTitle}>
+              Update Profile Picture
+            </Text>
+            <Text style={styles.imagePickerModalSubtitle}>
+              Choose an option to update your profile picture
+            </Text>
+
+            <View style={styles.imagePickerOptions}>
+              <TouchableOpacity
+                style={styles.imagePickerOption}
+                onPress={() => pickImage('camera')}
+              >
+                <View style={styles.imagePickerIconContainer}>
+                  <MaterialIcons
+                    name='camera-alt'
+                    size={28}
+                    color={COLORS.white}
+                  />
+                </View>
+                <Text style={styles.imagePickerOptionText}>Take Photo</Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                style={styles.imagePickerOption}
+                onPress={() => pickImage('gallery')}
+              >
+                <View
+                  style={[
+                    styles.imagePickerIconContainer,
+                    { backgroundColor: COLORS.info },
+                  ]}
+                >
+                  <MaterialIcons
+                    name='photo-library'
+                    size={28}
+                    color={COLORS.white}
+                  />
+                </View>
+                <Text style={styles.imagePickerOptionText}>
+                  Choose from Gallery
+                </Text>
+              </TouchableOpacity>
+            </View>
+
+            <TouchableOpacity
+              style={styles.cancelButton}
+              onPress={() => setImagePickerModalVisible(false)}
+            >
+              <Text style={styles.cancelButtonText}>Cancel</Text>
             </TouchableOpacity>
           </View>
         </View>
