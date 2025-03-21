@@ -36,7 +36,6 @@ const ProfileScreen = ({ navigation }) => {
 
       try {
         const data = await courierService.getCourierDataById(user.courier.id)
-        console.log('Fetched courier data:', data)
         dispatch(setCourier(data))
       } catch (error) {
         console.error('Failed to fetch courier data:', error)
@@ -154,7 +153,6 @@ const ProfileScreen = ({ navigation }) => {
           <TouchableOpacity
             style={styles.editProfileButton}
             onPress={() => {
-              console.log('Navigating with profile:', courier)
               navigation.navigate('EditProfile', { profile: courier })
             }}
           >
