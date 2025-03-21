@@ -1,4 +1,5 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState } from 'react'
+import { useDispatch } from 'react-redux'
 import {
   View,
   Text,
@@ -17,30 +18,27 @@ import { styles } from './EditProfileScreen.styles'
 import { COLORS } from '../../../styles/colors'
 import * as ImagePicker from 'expo-image-picker'
 import DateTimePicker from '@react-native-community/datetimepicker'
+import courierService from '../../../services/courierService'
+import { setCourier } from '../../../store/slice/courierSlice'
 
 const EditProfileScreen = ({ route, navigation }) => {
   const { profile } = route.params
+  const dispatch = useDispatch()
+
   const [loading, setLoading] = useState(false)
   const [imageLoading, setImageLoading] = useState(false)
+  const [isUploading, setIsUploading] = useState(false)
   const [showDatePicker, setShowDatePicker] = useState(false)
   const [successModalVisible, setSuccessModalVisible] = useState(false)
 
   const [formData, setFormData] = useState({
-    fullname: profile.fullname,
-    email: profile.email,
-    phone_number: profile.phone_number,
-    address: profile.address,
-    birth_date: new Date(profile.birth_date),
-    profile_picture: profile.image,
+    fullname: profile?.fullName || '',
+    email: profile?.email || '',
+    phoneNumber: profile?.phoneNumber || '',
+    address: profile?.address || '',
+    birthDate: profile?.birthDate ? new Date(profile?.birthDate) : new Date(),
+    profile_picture: profile?.imageUrl || '',
   })
-
-  useEffect(() => {
-    // Set date picker theme color to match app's primary color
-    if (Platform.OS === 'android') {
-      // For Android, we need to set the accent color in the theme
-      // This is done via the DateTimePicker props
-    }
-  }, [])
 
   const handleInputChange = (field, value) => {
     setFormData({
@@ -50,43 +48,9 @@ const EditProfileScreen = ({ route, navigation }) => {
   }
 
   const handleDateChange = (event, selectedDate) => {
-    const currentDate = selectedDate || formData.birth_date
+    const currentDate = selectedDate || formData.birthDate
     setShowDatePicker(Platform.OS === 'ios')
-    handleInputChange('birth_date', currentDate)
-  }
-
-  const pickImage = async () => {
-    try {
-      setImageLoading(true)
-
-      const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync()
-
-      if (status !== 'granted') {
-        Alert.alert(
-          'Permission Denied',
-          'Sorry, we need camera roll permissions to change your profile picture.'
-        )
-        setImageLoading(false)
-        return
-      }
-
-      const result = await ImagePicker.launchImageLibraryAsync({
-        mediaTypes: ImagePicker.MediaTypeOptions.Images,
-        allowsEditing: true,
-        aspect: [1, 1],
-        quality: 0.8,
-      })
-
-      if (!result.canceled) {
-        handleInputChange('profile_picture', result.assets[0].uri)
-      }
-
-      setImageLoading(false)
-    } catch (error) {
-      console.error('Error picking image:', error)
-      setImageLoading(false)
-      Alert.alert('Error', 'Failed to pick image. Please try again.')
-    }
+    handleInputChange('birthDate', currentDate)
   }
 
   const validateForm = () => {
@@ -100,14 +64,13 @@ const EditProfileScreen = ({ route, navigation }) => {
       return false
     }
 
-    // Basic email validation
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
     if (!emailRegex.test(formData.email)) {
       Alert.alert('Error', 'Please enter a valid email address')
       return false
     }
 
-    if (!formData.phone_number.trim()) {
+    if (!formData.phoneNumber.trim()) {
       Alert.alert('Error', 'Phone number is required')
       return false
     }
@@ -120,16 +83,97 @@ const EditProfileScreen = ({ route, navigation }) => {
     return true
   }
 
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
     if (!validateForm()) return
 
     setLoading(true)
 
-    // Simulate API call
-    setTimeout(() => {
+    const updatedData = {
+      id: profile.id,
+      fullName: formData.fullname,
+      email: formData.email,
+      phoneNumber: formData.phoneNumber,
+      address: formData.address,
+      birthDate: formData.birthDate.toISOString().split('T')[0],
+    }
+
+    try {
+      if (!profile || !profile.id) {
+        console.error('Courier ID is missing')
+        setLoading(false)
+        Alert.alert('Error', 'Courier data not found.')
+        return
+      }
+
+      const data = await courierService.updateCourierProfile(
+        profile.id,
+        updatedData
+      )
+      dispatch(setCourier(data))
       setLoading(false)
       setSuccessModalVisible(true)
-    }, 1500)
+    } catch (error) {
+      console.error('Update failed:', error)
+      setLoading(false)
+      Alert.alert('Update failed', 'There was an error updating your profile.')
+    }
+  }
+
+  // Fungsi untuk mengunggah gambar profil
+  const handleImageUpload = async () => {
+    try {
+      // Meminta izin untuk mengakses galeri
+      const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync()
+      if (status !== 'granted') {
+        Alert.alert(
+          'Permission required',
+          'Please allow access to your photo library.'
+        )
+        return
+      }
+
+      // Membuka galeri untuk memilih gambar
+      const result = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: 'images',
+        allowsEditing: true,
+        aspect: [1, 1],
+        quality: 0.5,
+      })
+
+      if (!result.canceled) {
+        setIsUploading(true)
+
+        const uri = result.assets[0].uri
+        const fileName = uri.split('/').pop() || 'profile-image.jpg'
+        const match = /\.(\w+)$/.exec(fileName)
+        const type = match ? `image/${match[1]}` : 'image/jpeg'
+
+        // Buat FormData untuk mengirim gambar
+        const formData = new FormData()
+        formData.append('id', profile.id)
+        formData.append('profileImage', {
+          uri,
+          name: fileName,
+          type,
+        })
+
+        // Kirim gambar ke server
+        await courierService.updateCourierPictureProfile(profile.id, formData)
+
+        // Update gambar profil di state
+        setFormData((prevData) => ({
+          ...prevData,
+          profile_picture: uri,
+        }))
+
+        Alert.alert('Success', 'Profile image updated successfully!')
+      }
+    } catch (error) {
+      console.error('Error uploading image:', error)
+      Alert.alert('Error', 'Failed to upload image')
+    } finally {
+      setIsUploading(false)
+    }
   }
 
   const formatDate = (date) => {
@@ -177,10 +221,12 @@ const EditProfileScreen = ({ route, navigation }) => {
 
           <TouchableOpacity
             style={styles.changePhotoButton}
-            onPress={pickImage}
+            onPress={handleImageUpload}
           >
             <MaterialIcons name='camera-alt' size={20} color={COLORS.white} />
-            <Text style={styles.changePhotoText}>Change Photo</Text>
+            <Text style={styles.changePhotoText}>
+              {isUploading ? 'Uploading...' : 'Change Photo'}
+            </Text>
           </TouchableOpacity>
         </View>
 
@@ -237,8 +283,8 @@ const EditProfileScreen = ({ route, navigation }) => {
               />
               <TextInput
                 style={styles.input}
-                value={formData.phone_number}
-                onChangeText={(text) => handleInputChange('phone_number', text)}
+                value={formData.phoneNumber}
+                onChangeText={(text) => handleInputChange('phoneNumber', text)}
                 placeholder='Enter your phone number'
                 placeholderTextColor={COLORS.darkGray}
                 keyboardType='phone-pad'
@@ -281,7 +327,7 @@ const EditProfileScreen = ({ route, navigation }) => {
                 style={styles.inputIcon}
               />
               <Text style={styles.dateText}>
-                {formatDate(formData.birth_date)}
+                {formatDate(formData.birthDate)}
               </Text>
               <MaterialIcons
                 name='arrow-drop-down'
@@ -292,7 +338,7 @@ const EditProfileScreen = ({ route, navigation }) => {
 
             {showDatePicker && (
               <DateTimePicker
-                value={formData.birth_date}
+                value={formData.birthDate}
                 mode='date'
                 display={Platform.OS === 'ios' ? 'spinner' : 'default'}
                 onChange={handleDateChange}
