@@ -1,7 +1,9 @@
-import React, { useState } from 'react'
+'use client'
+
+import { useState } from 'react'
 import { useDispatch } from 'react-redux'
-import { setCredentials } from '../../store/slice/authSlice' // Import action Redux
-import { Alert } from 'react-native'
+import { setCredentials } from '../../store/slice/authSlice'
+import { Alert, ActivityIndicator } from 'react-native'
 import authService from '../../services/authService'
 import { MaterialIcons } from '@expo/vector-icons'
 import { styles } from './LoginScreen.styles'
@@ -23,6 +25,7 @@ const LoginScreen = ({ navigation }) => {
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
+  const [isLoading, setIsLoading] = useState(false)
   const dispatch = useDispatch()
 
   const handleLogin = async () => {
@@ -35,10 +38,10 @@ const LoginScreen = ({ navigation }) => {
       return
     }
 
+    setIsLoading(true)
+
     try {
-      // Login process
       const token = await authService.login(username, password)
-      // console.log('Token after login:', token)
 
       const courierData = await courierService.getCourierData()
       const courier = courierData.find(
@@ -48,6 +51,7 @@ const LoginScreen = ({ navigation }) => {
       )
 
       if (!courier) {
+        setIsLoading(false)
         Alert.alert(
           'Login failed',
           'You do not have the required role to access this application.'
@@ -58,9 +62,10 @@ const LoginScreen = ({ navigation }) => {
       const user = { username, role: courier.userAccount.userRole, courier }
       dispatch(setCredentials({ token, user }))
 
+      setIsLoading(false)
       navigation.replace('Main')
     } catch (error) {
-      // console.error('Login failed:', error)
+      setIsLoading(false)
       Alert.alert('Login failed', 'Please check your credentials and try again')
     }
   }
@@ -104,6 +109,7 @@ const LoginScreen = ({ navigation }) => {
               value={username}
               onChangeText={setUsername}
               autoCapitalize='none'
+              editable={!isLoading}
             />
           </View>
           <View style={styles.inputContainer}>
@@ -120,10 +126,12 @@ const LoginScreen = ({ navigation }) => {
               value={password}
               onChangeText={setPassword}
               secureTextEntry={!showPassword}
+              editable={!isLoading}
             />
             <TouchableOpacity
               style={styles.passwordToggle}
               onPress={() => setShowPassword(!showPassword)}
+              disabled={isLoading}
             >
               <MaterialIcons
                 name={showPassword ? 'visibility' : 'visibility-off'}
@@ -135,8 +143,16 @@ const LoginScreen = ({ navigation }) => {
           <View style={styles.forgotPasswordContainer}>
             <Text style={styles.forgotPasswordText}>Forgot Password?</Text>
           </View>
-          <TouchableOpacity style={styles.loginButton} onPress={handleLogin}>
-            <Text style={styles.loginButtonText}>Sign In</Text>
+          <TouchableOpacity
+            style={styles.loginButton}
+            onPress={handleLogin}
+            disabled={isLoading}
+          >
+            {isLoading ? (
+              <ActivityIndicator size='small' color={COLORS.white} />
+            ) : (
+              <Text style={styles.loginButtonText}>Sign In</Text>
+            )}
           </TouchableOpacity>
         </View>
       </ScrollView>
