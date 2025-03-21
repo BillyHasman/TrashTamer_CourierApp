@@ -1,6 +1,5 @@
-'use client'
-
-import { useState, useEffect } from 'react'
+import React, { useState, useEffect } from 'react'
+import { useDispatch, useSelector } from 'react-redux'
 import {
   View,
   Text,
@@ -11,28 +10,20 @@ import {
   StatusBar,
 } from 'react-native'
 import { styles } from './DashboardScreen.styles'
+import { MaterialIcons } from '@expo/vector-icons'
 import TransactionCard from '../../components/TransactionCard'
 import { transactions } from '../../data/DummyData/transactions'
-import { courier } from '../../data/DummyData/courier'
-import { MaterialIcons } from '@expo/vector-icons'
+import courierService from '../../services/courierService'
+import { setCourier } from '../../store/slice/courierSlice'
+import Loading from '../../shared/components/Loading/Loading'
 import { COLORS } from '../../styles/colors'
-import { NAVIGATION_PATH } from '../../navigation/NavigationPath'
 
 const DashboardScreen = ({ navigation }) => {
+  const dispatch = useDispatch()
+  const { courier } = useSelector((state) => state.courier)
+  const { user } = useSelector((state) => state.auth)
   const [greeting, setGreeting] = useState('')
-
-  // Filter transactions by status
-  const activeTransactions = transactions.filter(
-    (transaction) => transaction.status === 'onProgress'
-  )
-
-  const completedTransactions = transactions.filter(
-    (transaction) => transaction.status === 'completed'
-  )
-
-  const pendingTransactions = transactions.filter(
-    (transaction) => transaction.status === 'pending'
-  )
+  const [isLoading, setIsLoading] = useState(true)
 
   useEffect(() => {
     const hour = new Date().getHours()
@@ -43,10 +34,47 @@ const DashboardScreen = ({ navigation }) => {
     } else {
       setGreeting('Good Evening')
     }
-  }, [])
+
+    const courierId = user?.courier?.id
+
+    if (!courierId) {
+      console.error('Courier ID not found in auth state!')
+      setIsLoading(false)
+      return
+    }
+
+    const fetchCourierData = async () => {
+      try {
+        console.log('Fetching courier data for ID:', courierId)
+        const data = await courierService.getCourierDataById(courierId)
+        console.log('Fetched courier data:', data)
+        dispatch(setCourier(data))
+      } catch (error) {
+        console.error('Error fetching courier data:', error)
+      } finally {
+        setIsLoading(false)
+      }
+    }
+
+    fetchCourierData()
+  }, [user?.courier?.id, dispatch])
+
+  if (isLoading || !courier) {
+    return <Loading />
+  }
+
+  const activeTransactions = transactions.filter(
+    (transaction) => transaction.status === 'onProgress'
+  )
+  const completedTransactions = transactions.filter(
+    (transaction) => transaction.status === 'completed'
+  )
+  const pendingTransactions = transactions.filter(
+    (transaction) => transaction.status === 'pending'
+  )
 
   const handleViewAll = () => {
-    navigation.navigate(NAVIGATION_PATH.TRANSACTIONS, { initialTab: 'active' })
+    navigation.navigate('Transactions', { initialTab: 'active' })
   }
 
   return (
@@ -56,16 +84,14 @@ const DashboardScreen = ({ navigation }) => {
         <View style={styles.headerTop}>
           <View style={styles.greetingContainer}>
             <Text style={styles.greeting}>{greeting},</Text>
-            <Text style={styles.courierName}>{courier.fullname}</Text>
+            <Text style={styles.courierName}>{courier.fullName}</Text>
             <View style={styles.locationContainer}>
               <MaterialIcons
                 name='location-on'
                 size={16}
                 color={COLORS.white}
               />
-              <Text style={styles.locationText}>
-                {courier.current_station.name}
-              </Text>
+              <Text style={styles.locationText}>{courier.address} Station</Text>
             </View>
           </View>
           <TouchableOpacity
@@ -73,13 +99,11 @@ const DashboardScreen = ({ navigation }) => {
             onPress={() => navigation.navigate('Profile')}
           >
             <Image
-              source={{ uri: courier.image }}
+              source={{ uri: courier.imageUrl }}
               style={styles.profileImage}
             />
-            <View style={styles.notificationBadge} />
           </TouchableOpacity>
         </View>
-
         <View style={styles.statsContainer}>
           <View style={styles.statCard}>
             <Text style={styles.statNumber}>{pendingTransactions.length}</Text>
