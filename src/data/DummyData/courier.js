@@ -1,11 +1,11 @@
 export const courier = {
   id: 'C001',
   user_account_id: 'UA123456',
-  fullname: 'Arief Wijaya',
-  email: 'arief.wijaya@trashtamer.com',
+  fullname: 'Acep Handika Permana ',
+  email: 'acephandika@trashtamer.com',
   phone_number: '+6281234567890',
-  address: 'Jl. Raya Pasar Minggu No. 10, Jakarta Selatan',
-  birth_date: '1992-05-15',
+  address: 'Jl. Raya Ragunan No. 10, Jakarta Selatan',
+  birth_date: '2002-05-15',
   image: 'https://randomuser.me/api/portraits/men/32.jpg',
   current_station: {
     id: 'S001',

@@ -1,5 +1,7 @@
 'use client'
 
+import React, { useState, useEffect } from 'react'
+import { useDispatch, useSelector } from 'react-redux'
 import {
   View,
   Text,
@@ -9,15 +11,42 @@ import {
   TouchableOpacity,
   ScrollView,
   Modal,
+  ActivityIndicator,
+  spinner,
 } from 'react-native'
 import { styles } from './ProfileScreen.styles'
-import { courier } from '../../data/DummyData/courier'
 import { MaterialIcons } from '@expo/vector-icons'
 import { COLORS } from '../../styles/colors'
-import { useState } from 'react'
-
+import courierService from '../../services/courierService'
+import { setCourier } from '../../store/slice/courierSlice'
 const ProfileScreen = ({ navigation }) => {
+  const courier = useSelector((state) => state.courier.courier)
   const [signOutModalVisible, setSignOutModalVisible] = useState(false)
+
+  const { user } = useSelector((state) => state.auth)
+
+  const dispatch = useDispatch()
+
+  useEffect(() => {
+    const fetchCourierData = async () => {
+      if (!user?.courier?.id) {
+        console.error('User account ID not found.')
+        return
+      }
+
+      try {
+        const data = await courierService.getCourierDataById(user.courier.id)
+        console.log('Fetched courier data:', data)
+        dispatch(setCourier(data))
+      } catch (error) {
+        console.error('Failed to fetch courier data:', error)
+      }
+    }
+
+    if (user?.courier?.id) {
+      fetchCourierData()
+    }
+  }, [user, dispatch])
 
   const handleSignOut = () => {
     setSignOutModalVisible(true)
@@ -25,7 +54,6 @@ const ProfileScreen = ({ navigation }) => {
 
   const confirmSignOut = () => {
     setSignOutModalVisible(false)
-    // Navigate to Login screen
     navigation.reset({
       index: 0,
       routes: [{ name: 'Login' }],
@@ -35,6 +63,14 @@ const ProfileScreen = ({ navigation }) => {
   const formatDate = (dateString) => {
     const options = { year: 'numeric', month: 'long', day: 'numeric' }
     return new Date(dateString).toLocaleDateString(undefined, options)
+  }
+
+  if (!courier) {
+    return (
+      <SafeAreaView style={styles.container}>
+        <ActivityIndicator size='large' color={COLORS.primary} />
+      </SafeAreaView>
+    )
   }
 
   return (
@@ -53,15 +89,14 @@ const ProfileScreen = ({ navigation }) => {
         <View style={styles.profileSection}>
           <View style={styles.profileImageContainer}>
             <Image
-              source={{ uri: courier.image }}
+              source={{
+                uri: courier.imageUrl || 'https://via.placeholder.com/150',
+              }}
               style={styles.profileImage}
             />
-            {/* <TouchableOpacity style={styles.editImageButton}>
-              <MaterialIcons name='camera-alt' size={20} color={COLORS.white} />
-            </TouchableOpacity> */}
           </View>
 
-          <Text style={styles.profileName}>{courier.fullname}</Text>
+          <Text style={styles.profileName}>{courier.fullName}</Text>
           <Text style={styles.profileRole}>Courier</Text>
         </View>
 
@@ -84,7 +119,7 @@ const ProfileScreen = ({ navigation }) => {
             </View>
             <View style={styles.infoContent}>
               <Text style={styles.infoLabel}>Phone</Text>
-              <Text style={styles.infoValue}>{courier.phone_number}</Text>
+              <Text style={styles.infoValue}>{courier.phoneNumber}</Text>
             </View>
           </View>
 
@@ -109,19 +144,7 @@ const ProfileScreen = ({ navigation }) => {
             <View style={styles.infoContent}>
               <Text style={styles.infoLabel}>Birth Date</Text>
               <Text style={styles.infoValue}>
-                {formatDate(courier.birth_date)}
-              </Text>
-            </View>
-          </View>
-
-          <View style={styles.infoItem}>
-            <View style={styles.infoIconContainer}>
-              <MaterialIcons name='business' size={20} color={COLORS.primary} />
-            </View>
-            <View style={styles.infoContent}>
-              <Text style={styles.infoLabel}>Current Station</Text>
-              <Text style={styles.infoValue}>
-                {courier.current_station.name}
+                {formatDate(courier.birthDate)}
               </Text>
             </View>
           </View>
@@ -130,9 +153,10 @@ const ProfileScreen = ({ navigation }) => {
         <View style={styles.actionButtons}>
           <TouchableOpacity
             style={styles.editProfileButton}
-            onPress={() =>
+            onPress={() => {
+              console.log('Navigating with profile:', courier)
               navigation.navigate('EditProfile', { profile: courier })
-            }
+            }}
           >
             <MaterialIcons name='edit' size={20} color={COLORS.white} />
             <Text style={styles.editProfileText}>Edit Profile</Text>
