@@ -1,6 +1,11 @@
-'use client'
-
-import { useState } from 'react'
+import React, { useState } from 'react'
+import { useDispatch } from 'react-redux'
+import { setCredentials } from '../../store/slice/authSlice' // Import action Redux
+import { Alert } from 'react-native'
+import authService from '../../services/authService'
+import { MaterialIcons } from '@expo/vector-icons'
+import { styles } from './LoginScreen.styles'
+import { COLORS } from '../../styles/colors'
 import {
   View,
   Text,
@@ -12,17 +17,15 @@ import {
   Platform,
   ScrollView,
 } from 'react-native'
-import { styles } from './LoginScreen.styles'
-import { COLORS } from '../../styles/colors'
-import { MaterialIcons } from '@expo/vector-icons'
+import courierService from '../../services/courierService'
 
 const LoginScreen = ({ navigation }) => {
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
+  const dispatch = useDispatch()
 
-  const handleLogin = () => {
-    // Validate inputs
+  const handleLogin = async () => {
     if (!username.trim()) {
       alert('Please enter your username')
       return
@@ -32,8 +35,34 @@ const LoginScreen = ({ navigation }) => {
       return
     }
 
-    // Navigate to main app
-    navigation.replace('Main')
+    try {
+      // Login process
+      const token = await authService.login(username, password)
+      // console.log('Token after login:', token)
+
+      const courierData = await courierService.getCourierData()
+      const courier = courierData.find(
+        (item) =>
+          item.userAccount.username === username &&
+          item.userAccount.userRole === 'COURIER'
+      )
+
+      if (!courier) {
+        Alert.alert(
+          'Login failed',
+          'You do not have the required role to access this application.'
+        )
+        return
+      }
+
+      const user = { username, role: courier.userAccount.userRole, courier }
+      dispatch(setCredentials({ token, user }))
+
+      navigation.replace('Main')
+    } catch (error) {
+      // console.error('Login failed:', error)
+      Alert.alert('Login failed', 'Please check your credentials and try again')
+    }
   }
 
   return (
@@ -43,7 +72,6 @@ const LoginScreen = ({ navigation }) => {
       keyboardVerticalOffset={Platform.OS === 'ios' ? 64 : 0}
     >
       <StatusBar backgroundColor={COLORS.primary} barStyle='light-content' />
-
       <ScrollView
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
@@ -61,7 +89,6 @@ const LoginScreen = ({ navigation }) => {
             Back on Duty? Sign In to Start!
           </Text>
         </View>
-
         <View style={styles.formContainer}>
           <View style={styles.inputContainer}>
             <MaterialIcons
@@ -79,7 +106,6 @@ const LoginScreen = ({ navigation }) => {
               autoCapitalize='none'
             />
           </View>
-
           <View style={styles.inputContainer}>
             <MaterialIcons
               name='lock'
@@ -106,11 +132,9 @@ const LoginScreen = ({ navigation }) => {
               />
             </TouchableOpacity>
           </View>
-
           <View style={styles.forgotPasswordContainer}>
             <Text style={styles.forgotPasswordText}>Forgot Password?</Text>
           </View>
-
           <TouchableOpacity style={styles.loginButton} onPress={handleLogin}>
             <Text style={styles.loginButtonText}>Sign In</Text>
           </TouchableOpacity>
