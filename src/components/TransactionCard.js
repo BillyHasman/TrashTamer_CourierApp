@@ -12,29 +12,41 @@ const TransactionCard = ({ transaction }) => {
   }
 
   const getStatusStyle = () => {
-    switch (transaction.status) {
-      case 'onProgress':
+    switch (transaction.transactionStatus) {
+      case 'SCHEDULED':
         return {
-          color: COLORS.warning,
-          text: 'On Progress',
+          color: COLORS.warning, // Warna untuk 'Scheduled'
+          text: 'Scheduled',
           indicatorColor: COLORS.warning,
         }
-      case 'completed':
+      case 'PROGRESS':
+        return {
+          color: COLORS.primary, // Warna untuk 'In Progress'
+          text: 'In Progress',
+          indicatorColor: COLORS.primary,
+        }
+      case 'PICKED':
+        return {
+          color: COLORS.info, // Warna untuk 'Picked'
+          text: 'Picked',
+          indicatorColor: COLORS.info,
+        }
+      case 'DONE':
         return {
           color: COLORS.success,
           text: 'Completed',
           indicatorColor: COLORS.success,
         }
-      case 'pending':
+      case 'REJECTED':
         return {
-          color: COLORS.darkGray,
-          text: 'Pending',
-          indicatorColor: COLORS.darkGray,
+          color: COLORS.danger,
+          text: 'Rejected',
+          indicatorColor: COLORS.danger,
         }
       default:
         return {
           color: COLORS.darkGray,
-          text: transaction.status,
+          text: 'Unknown Status',
           indicatorColor: COLORS.darkGray,
         }
     }
@@ -44,9 +56,11 @@ const TransactionCard = ({ transaction }) => {
 
   return (
     <TouchableOpacity style={styles.card} onPress={handlePress}>
-      <Text style={styles.title}>Pickup {transaction.user.fullName} Waste</Text>
+      <Text style={styles.title}>
+        Pickup {transaction.userResponse.fullName} Waste
+      </Text>
       <Text style={styles.description}>
-        There are {transaction.details.length} of type waste
+        There are {transaction.total} items of waste
       </Text>
       <View style={styles.statusContainer}>
         <View

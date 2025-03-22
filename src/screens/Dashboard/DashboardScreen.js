@@ -12,9 +12,16 @@ import {
 import { styles } from './DashboardScreen.styles'
 import { MaterialIcons } from '@expo/vector-icons'
 import TransactionCard from '../../components/TransactionCard'
-import { transactions } from '../../data/DummyData/transactions'
 import courierService from '../../services/courierService'
+import stationService from '../../services/stationService'
+import transactionService from '../../services/transactionService'
 import { setCourier } from '../../store/slice/courierSlice'
+import { setStation } from '../../store/slice/stationSlice'
+import {
+  setTransactions,
+  setLoading,
+  setError,
+} from '../../store/slice/transactionSlice'
 import Loading from '../../shared/components/Loading/Loading'
 import { COLORS } from '../../shared/styles/colors'
 
@@ -22,59 +29,106 @@ const DashboardScreen = ({ navigation }) => {
   const dispatch = useDispatch()
   const { courier } = useSelector((state) => state.courier)
   const { user } = useSelector((state) => state.auth)
+  const { station } = useSelector((state) => state.station)
+  const { transactions, loading, error } = useSelector(
+    (state) => state.transactions
+  )
   const [greeting, setGreeting] = useState('')
-  const [isLoading, setIsLoading] = useState(true)
 
   useEffect(() => {
-    const hour = new Date().getHours()
-    if (hour < 12) {
-      setGreeting('Good Morning')
-    } else if (hour < 18) {
-      setGreeting('Good Afternoon')
-    } else {
-      setGreeting('Good Evening')
+    const setGreetingBasedOnTime = () => {
+      const hour = new Date().getHours()
+      if (hour < 12) setGreeting('Good Morning')
+      else if (hour < 18) setGreeting('Good Afternoon')
+      else setGreeting('Good Evening')
     }
 
-    const courierId = user?.courier?.id
-
-    if (!courierId) {
-      console.error('Courier ID not found in auth state!')
-      setIsLoading(false)
-      return
-    }
-
-    const fetchCourierData = async () => {
+    const fetchData = async () => {
       try {
-        console.log('Fetching courier data for ID:', courierId)
-        const data = await courierService.getCourierDataById(courierId)
-        console.log('Fetched courier data:', data)
-        dispatch(setCourier(data))
-      } catch (error) {
-        console.error('Error fetching courier data:', error)
-      } finally {
-        setIsLoading(false)
+        dispatch(setLoading()) // Start loading state
+
+        setGreetingBasedOnTime()
+
+        const courierId = user?.courier?.id
+        if (!courierId) {
+          throw new Error('Courier ID not found in auth state')
+        }
+
+        // Fetch courier data
+        const courierData = await courierService.getCourierDataById(courierId)
+        console.log('dataCourier:', courierData)
+        dispatch(setCourier(courierData))
+
+        // Fetch station data
+        const stationData = await stationService.getStationByCourierId(
+          courierId
+        )
+        if (stationData?.courier?.id === courierId) {
+          dispatch(setStation(stationData))
+        }
+
+        // Fetch transactions for the courier
+        const transactionsData =
+          await transactionService.getTransactionsByCourierId(courierId)
+        dispatch(setTransactions(transactionsData)) // Menyimpan data transaksi di Redux
+      } catch (err) {
+        console.error('Error fetching data:', err)
+        dispatch(setError(err.message || 'Failed to load dashboard data'))
       }
     }
 
-    fetchCourierData()
+    fetchData()
   }, [user?.courier?.id, dispatch])
 
-  if (isLoading || !courier) {
-    return <Loading />
-  }
+  // Filter transactions based on status
+  const pendingTransactions =
+    transactions?.filter(
+      (t) =>
+        t.transactionStatus === 'PENDING' || t.transactionStatus === 'SCHEDULED'
+    ) || []
 
-  const activeTransactions = transactions.filter(
-    (transaction) => transaction.status === 'onProgress'
-  )
-  const completedTransactions = transactions.filter(
-    (transaction) => transaction.status === 'completed'
-  )
-  const pendingTransactions = transactions.filter(
-    (transaction) => transaction.status === 'pending'
-  )
+  const activeTransactions =
+    transactions?.filter(
+      (t) =>
+        t.transactionStatus === 'PROGRESS' || t.transactionStatus === 'PICKED'
+    ) || []
+
+  const completedTransactions =
+    transactions?.filter(
+      (t) =>
+        t.transactionStatus === 'REJECTED' || t.transactionStatus === 'DONE'
+    ) || []
 
   const handleViewAll = () => {
     navigation.navigate('Transactions', { initialTab: 'active' })
+  }
+
+  if (loading) {
+    return <Loading />
+  }
+
+  if (error) {
+    return (
+      <SafeAreaView style={styles.container}>
+        <View style={styles.errorContainer}>
+          <Text style={styles.errorText}>{error}</Text>
+          <TouchableOpacity
+            style={styles.retryButton}
+            onPress={() => fetchData()}
+          >
+            <Text style={styles.retryButtonText}>Try Again</Text>
+          </TouchableOpacity>
+        </View>
+      </SafeAreaView>
+    )
+  }
+
+  if (!courier) {
+    return (
+      <SafeAreaView style={styles.container}>
+        <Text style={styles.errorText}>Courier data not available</Text>
+      </SafeAreaView>
+    )
   }
 
   return (
@@ -91,7 +145,11 @@ const DashboardScreen = ({ navigation }) => {
                 size={16}
                 color={COLORS.white}
               />
-              <Text style={styles.locationText}>{courier.address} Station</Text>
+              <Text style={styles.locationText}>
+                {station?.name
+                  ? `${station.name} Station`
+                  : 'No Station Assigned'}
+              </Text>
             </View>
           </View>
           <TouchableOpacity
@@ -126,7 +184,7 @@ const DashboardScreen = ({ navigation }) => {
 
       <View style={styles.content}>
         <View style={styles.sectionHeader}>
-          <Text style={styles.sectionTitle}>OnGoing Pickups</Text>
+          <Text style={styles.sectionTitle}>Ongoing Pickups</Text>
           <TouchableOpacity
             style={styles.viewAllButton}
             onPress={handleViewAll}
