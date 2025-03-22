@@ -34,6 +34,7 @@ const DashboardScreen = ({ navigation }) => {
     (state) => state.transactions
   )
   const [greeting, setGreeting] = useState('')
+  const [isDataLoaded, setIsDataLoaded] = useState(false)
 
   useEffect(() => {
     const setGreetingBasedOnTime = () => {
@@ -45,7 +46,7 @@ const DashboardScreen = ({ navigation }) => {
 
     const fetchData = async () => {
       try {
-        dispatch(setLoading())
+        if (!isDataLoaded) dispatch(setLoading())
 
         setGreetingBasedOnTime()
 
@@ -82,7 +83,9 @@ const DashboardScreen = ({ navigation }) => {
         try {
           const transactionsData =
             await transactionService.getTransactionsByCourierId(courierId)
+          console.log('Transactions Data:', transactionsData)
           dispatch(setTransactions(transactionsData))
+          setIsDataLoaded(true)
         } catch (err) {
           if (err.response?.status === 404) {
             dispatch(setTransactions([]))
@@ -95,8 +98,12 @@ const DashboardScreen = ({ navigation }) => {
       }
     }
 
+    const interval = setInterval(fetchData, 5000)
+
     fetchData()
-  }, [user?.courier?.id, dispatch])
+
+    return () => clearInterval(interval)
+  }, [user?.courier?.id, dispatch, isDataLoaded])
 
   // Filter transactions based on status
   const pendingTransactions =
@@ -112,10 +119,7 @@ const DashboardScreen = ({ navigation }) => {
     ) || []
 
   const completedTransactions =
-    transactions?.filter(
-      (t) =>
-        t.transactionStatus === 'REJECTED' || t.transactionStatus === 'DONE'
-    ) || []
+    transactions?.filter((t) => t.transactionStatus === 'DONE') || []
 
   const handleViewAll = () => {
     navigation.navigate('Transactions', { initialTab: 'active' })
