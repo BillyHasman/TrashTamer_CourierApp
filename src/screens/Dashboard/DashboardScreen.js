@@ -45,7 +45,7 @@ const DashboardScreen = ({ navigation }) => {
 
     const fetchData = async () => {
       try {
-        dispatch(setLoading()) // Start loading state
+        dispatch(setLoading())
 
         setGreetingBasedOnTime()
 
@@ -60,19 +60,37 @@ const DashboardScreen = ({ navigation }) => {
         dispatch(setCourier(courierData))
 
         // Fetch station data
-        const stationData = await stationService.getStationByCourierId(
-          courierId
-        )
-        if (stationData?.courier?.id === courierId) {
-          dispatch(setStation(stationData))
+        try {
+          const stationData = await stationService.getStationByCourierId(
+            courierId
+          )
+          if (stationData?.courier?.id === courierId) {
+            dispatch(setStation(stationData))
+          } else {
+            dispatch(setStation(null))
+          }
+        } catch (err) {
+          if (err.response?.status === 404) {
+            console.warn('No station found for this courier')
+            dispatch(setStation(null))
+          } else {
+            dispatch(setError('Failed to load station data'))
+          }
         }
 
         // Fetch transactions for the courier
-        const transactionsData =
-          await transactionService.getTransactionsByCourierId(courierId)
-        dispatch(setTransactions(transactionsData)) // Menyimpan data transaksi di Redux
+        try {
+          const transactionsData =
+            await transactionService.getTransactionsByCourierId(courierId)
+          dispatch(setTransactions(transactionsData))
+        } catch (err) {
+          if (err.response?.status === 404) {
+            dispatch(setTransactions([]))
+          } else {
+            dispatch(setError('Failed to load transaction data'))
+          }
+        }
       } catch (err) {
-        console.error('Error fetching data:', err)
         dispatch(setError(err.message || 'Failed to load dashboard data'))
       }
     }
@@ -146,9 +164,7 @@ const DashboardScreen = ({ navigation }) => {
                 color={COLORS.white}
               />
               <Text style={styles.locationText}>
-                {station?.name
-                  ? `${station.name} Station`
-                  : 'No Station Assigned'}
+                {station ? `${station.name} Station` : 'No Station Assigned'}
               </Text>
             </View>
           </View>
