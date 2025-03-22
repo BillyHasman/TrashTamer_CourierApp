@@ -15,19 +15,19 @@ const TransactionCard = ({ transaction }) => {
     switch (transaction.transactionStatus) {
       case 'SCHEDULED':
         return {
-          color: COLORS.warning, // Warna untuk 'Scheduled'
+          color: COLORS.warning,
           text: 'Scheduled',
           indicatorColor: COLORS.warning,
         }
       case 'PROGRESS':
         return {
-          color: COLORS.primary, // Warna untuk 'In Progress'
+          color: COLORS.primary,
           text: 'In Progress',
           indicatorColor: COLORS.primary,
         }
       case 'PICKED':
         return {
-          color: COLORS.info, // Warna untuk 'Picked'
+          color: COLORS.info,
           text: 'Picked',
           indicatorColor: COLORS.info,
         }
