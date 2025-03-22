@@ -46,7 +46,6 @@ const courierService = {
 
   updateCourierPictureProfile: async (id, imageData) => {
     try {
-      console.log('Sending imageData to /courier/upload:', imageData)
       const response = await apiClient({
         method: 'patch',
         url: '/courier/upload',
