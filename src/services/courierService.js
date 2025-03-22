@@ -52,7 +52,7 @@ const courierService = {
         url: '/courier/upload',
         data: imageData,
         headers: {
-          'Content-Type': 'multipart/form-data', // Pastikan header ini ada
+          'Content-Type': 'multipart/form-data',
         },
       })
       console.log('Upload response:', response)

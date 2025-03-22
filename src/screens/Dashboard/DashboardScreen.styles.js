@@ -123,7 +123,7 @@ export const styles = StyleSheet.create({
     marginRight: 4,
   },
   scrollContent: {
-    paddingBottom: 90, // Add padding to prevent content from being hidden by bottom navigation
+    paddingBottom: 90,
   },
   emptyContainer: {
     alignItems: 'center',
