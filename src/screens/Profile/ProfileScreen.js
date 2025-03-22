@@ -16,7 +16,7 @@ import {
 } from 'react-native'
 import { styles } from './ProfileScreen.styles'
 import { MaterialIcons } from '@expo/vector-icons'
-import { COLORS } from '../../styles/colors'
+import { COLORS } from '../../shared/styles/colors'
 import courierService from '../../services/courierService'
 import { setCourier } from '../../store/slice/courierSlice'
 const ProfileScreen = ({ navigation }) => {

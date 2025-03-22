@@ -7,7 +7,7 @@ import { Alert, ActivityIndicator } from 'react-native'
 import authService from '../../services/authService'
 import { MaterialIcons } from '@expo/vector-icons'
 import { styles } from './LoginScreen.styles'
-import { COLORS } from '../../styles/colors'
+import { COLORS } from '../../shared/styles/colors'
 import {
   View,
   Text,

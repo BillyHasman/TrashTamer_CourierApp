@@ -13,7 +13,7 @@ import { styles } from './TransactionScreen.styles'
 import { transactions } from '../../data/DummyData/transactions'
 import TransactionCard from '../../components/TransactionCard'
 import { MaterialIcons } from '@expo/vector-icons'
-import { COLORS } from '../../styles/colors'
+import { COLORS } from '../../shared/styles/colors'
 
 const TransactionScreen = ({ route }) => {
   const initialTab = route.params?.initialTab || 'active'

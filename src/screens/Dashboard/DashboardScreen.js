@@ -16,7 +16,7 @@ import { transactions } from '../../data/DummyData/transactions'
 import courierService from '../../services/courierService'
 import { setCourier } from '../../store/slice/courierSlice'
 import Loading from '../../shared/components/Loading/Loading'
-import { COLORS } from '../../styles/colors'
+import { COLORS } from '../../shared/styles/colors'
 
 const DashboardScreen = ({ navigation }) => {
   const dispatch = useDispatch()

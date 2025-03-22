@@ -17,7 +17,7 @@ import {
 } from 'react-native'
 import { MaterialIcons } from '@expo/vector-icons'
 import { styles } from './EditProfileScreen.styles'
-import { COLORS } from '../../../styles/colors'
+import { COLORS } from '../../../shared/styles/colors'
 import * as ImagePicker from 'expo-image-picker'
 import DateTimePicker from '@react-native-community/datetimepicker'
 import courierService from '../../../services/courierService'

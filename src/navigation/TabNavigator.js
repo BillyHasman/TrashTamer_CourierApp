@@ -5,7 +5,7 @@ import TransactionScreen from '../screens/Transaction/TransactionScreen'
 import ProfileScreen from '../screens/Profile/ProfileScreen'
 import { StyleSheet } from 'react-native'
 import { MaterialIcons } from '@expo/vector-icons'
-import { COLORS } from '../styles/colors'
+import { COLORS } from '../shared/styles/colors'
 
 const Tab = createBottomTabNavigator()
 

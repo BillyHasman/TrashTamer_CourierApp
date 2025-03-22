@@ -2,7 +2,7 @@ import React, { useEffect, useRef } from 'react'
 import { View, Animated, Easing, Text } from 'react-native'
 import { MaterialIcons } from '@expo/vector-icons'
 import { styles } from './Loading.styles'
-import { COLORS } from '../../../styles/colors'
+import { COLORS } from '../../../shared/styles/colors'
 
 const Loading = ({
   fullScreen = true,

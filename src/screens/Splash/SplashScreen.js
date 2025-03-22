@@ -2,7 +2,7 @@
 
 import { useEffect } from 'react'
 import { View, Image, Animated, Easing, Text, StatusBar } from 'react-native'
-import { COLORS } from '../../styles/colors'
+import { COLORS } from '../../shared/styles/colors'
 import { styles } from './SplashScreen.styles'
 
 const SplashScreen = ({ navigation }) => {

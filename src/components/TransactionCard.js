@@ -2,7 +2,7 @@ import { View, Text, TouchableOpacity } from 'react-native'
 import { styles } from './TransactionCard.styles'
 import { useNavigation } from '@react-navigation/native'
 import { NAVIGATION_PATH } from '../navigation/NavigationPath'
-import { COLORS } from '../styles/colors'
+import { COLORS } from '../shared/styles/colors'
 
 const TransactionCard = ({ transaction }) => {
   const navigation = useNavigation()

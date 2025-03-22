@@ -15,7 +15,7 @@ import {
 import { styles } from './TransactionDetailScreen.styles'
 import { useNavigation, useRoute } from '@react-navigation/native'
 import { MaterialIcons } from '@expo/vector-icons'
-import { COLORS } from '../../styles/colors'
+import { COLORS } from '../../shared/styles/colors'
 
 const TransactionDetailScreen = () => {
   const navigation = useNavigation()
