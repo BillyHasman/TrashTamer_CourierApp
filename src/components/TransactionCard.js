@@ -11,7 +11,6 @@ const TransactionCard = ({ transaction }) => {
     navigation.navigate(NAVIGATION_PATH.TRANSACTION_DETAIL, { transaction })
   }
 
-  // Determine status color and text
   const getStatusStyle = () => {
     switch (transaction.status) {
       case 'onProgress':

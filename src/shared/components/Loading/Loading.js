@@ -11,12 +11,10 @@ const Loading = ({
   showText = true,
   backgroundColor = 'rgba(0, 0, 0, 0.4)',
 }) => {
-  // Animation values
   const rotateAnim = useRef(new Animated.Value(0)).current
   const scaleAnim = useRef(new Animated.Value(0.8)).current
   const opacityAnim = useRef(new Animated.Value(0)).current
 
-  // Icon size based on the size prop
   const getIconSize = () => {
     switch (size) {
       case 'small':
@@ -31,7 +29,6 @@ const Loading = ({
   }
 
   useEffect(() => {
-    // Rotation animation
     Animated.loop(
       Animated.timing(rotateAnim, {
         toValue: 1,
@@ -41,7 +38,6 @@ const Loading = ({
       })
     ).start()
 
-    // Pulsing animation
     Animated.loop(
       Animated.sequence([
         Animated.timing(scaleAnim, {
@@ -59,7 +55,6 @@ const Loading = ({
       ])
     ).start()
 
-    // Fade in animation
     Animated.timing(opacityAnim, {
       toValue: 1,
       duration: 300,
@@ -67,13 +62,11 @@ const Loading = ({
     }).start()
   }, [])
 
-  // Interpolate rotation value
   const spin = rotateAnim.interpolate({
     inputRange: [0, 1],
     outputRange: ['0deg', '360deg'],
   })
 
-  // Container style based on fullScreen prop
   const containerStyle = fullScreen
     ? [styles.fullScreenContainer, { backgroundColor }]
     : styles.inlineContainer

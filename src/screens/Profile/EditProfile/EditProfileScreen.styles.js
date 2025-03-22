@@ -147,7 +147,6 @@ export const styles = StyleSheet.create({
     color: COLORS.white,
     marginLeft: 8,
   },
-  // Modal styles
   modalOverlay: {
     flex: 1,
     backgroundColor: 'rgba(0, 0, 0, 0.5)',
@@ -200,7 +199,6 @@ export const styles = StyleSheet.create({
     fontWeight: 'bold',
     color: COLORS.white,
   },
-  // Image Picker Modal styles
   imagePickerModalContainer: {
     backgroundColor: COLORS.white,
     borderRadius: 20,

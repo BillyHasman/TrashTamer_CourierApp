@@ -36,7 +36,6 @@ const TransactionDetailScreen = () => {
   )
 
   const handleWeightChange = (id, value) => {
-    // Allow numbers and a single decimal point
     const regex = /^[0-9]*\.?[0-9]*$/
     if (regex.test(value)) {
       setWeights({
@@ -52,12 +51,10 @@ const TransactionDetailScreen = () => {
   }
 
   const confirmDelete = () => {
-    // Filter out the item to delete
     const updatedDetails = transactionData.details.filter(
       (detail) => detail.id !== itemToDelete
     )
 
-    // Update the transaction data
     setTransactionData({
       ...transactionData,
       details: updatedDetails,
@@ -77,12 +74,10 @@ const TransactionDetailScreen = () => {
     navigation.goBack()
   }
 
-  // Check if status is pending or completed
   const isStatusPendingOrCompleted =
     transactionData.status === 'pending' ||
     transactionData.status === 'completed'
 
-  // Format status text based on status value
   const getStatusText = (status) => {
     switch (status) {
       case 'pending':
@@ -96,7 +91,6 @@ const TransactionDetailScreen = () => {
     }
   }
 
-  // Get status color based on status value
   const getStatusColor = (status) => {
     switch (status) {
       case 'pending':
