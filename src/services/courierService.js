@@ -9,7 +9,6 @@ const courierService = {
       })
       return response.data
     } catch (error) {
-      console.error('Courier Data Error:', error)
       throw error
     }
   },
@@ -22,7 +21,6 @@ const courierService = {
       })
       return response.data
     } catch (error) {
-      console.error('Courier Data By ID Error:', error)
       throw error
     }
   },
@@ -54,14 +52,8 @@ const courierService = {
           'Content-Type': 'multipart/form-data',
         },
       })
-      console.log('Upload response:', response)
       return response
     } catch (error) {
-      console.error('Update Courier Picture Error:', {
-        message: error.message,
-        response: error.response?.data,
-        status: error.response?.status,
-      })
       throw error
     }
   },

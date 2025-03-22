@@ -102,7 +102,6 @@ const EditProfileScreen = ({ route, navigation }) => {
 
     try {
       if (!profile || !profile.id) {
-        console.error('Courier ID is missing')
         setLoading(false)
         Alert.alert('Error', 'Courier data not found.')
         return
@@ -116,7 +115,6 @@ const EditProfileScreen = ({ route, navigation }) => {
       setLoading(false)
       setSuccessModalVisible(true)
     } catch (error) {
-      console.error('Update failed:', error)
       setLoading(false)
       Alert.alert('Update failed', 'There was an error updating your profile.')
     }
@@ -185,11 +183,6 @@ const EditProfileScreen = ({ route, navigation }) => {
 
         Alert.alert('Success', 'Profile image updated successfully!')
       } catch (error) {
-        console.error('Error uploading image:', {
-          message: error.message,
-          response: error.response?.data,
-          status: error.response?.status,
-        })
         Alert.alert(
           'Error',
           error.response?.data?.message || 'Failed to upload image'

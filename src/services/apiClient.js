@@ -28,7 +28,6 @@ client.interceptors.request.use(async (config) => {
     }
     return config
   } catch (error) {
-    console.error('Interceptor Error:', error)
     return config
   }
 })
@@ -38,12 +37,6 @@ const apiClient = async ({ method, url, data = null }) => {
     const response = await client[method](url, data)
     return response.data
   } catch (error) {
-    console.error('API Client Error:', {
-      message: error.message,
-      config: error.config,
-      response: error.response?.data,
-      status: error.response?.status,
-    })
     throw error
   }
 }

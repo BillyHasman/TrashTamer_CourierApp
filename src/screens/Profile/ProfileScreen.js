@@ -30,7 +30,6 @@ const ProfileScreen = ({ navigation }) => {
   useEffect(() => {
     const fetchCourierData = async () => {
       if (!user?.courier?.id) {
-        console.error('User account ID not found.')
         return
       }
 
@@ -38,7 +37,7 @@ const ProfileScreen = ({ navigation }) => {
         const data = await courierService.getCourierDataById(user.courier.id)
         dispatch(setCourier(data))
       } catch (error) {
-        console.error('Failed to fetch courier data:', error)
+        console.log('Failed to fetch courier data:', error)
       }
     }
 

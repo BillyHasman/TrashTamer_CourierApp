@@ -10,11 +10,6 @@ const stationService = {
       })
       return response.data
     } catch (error) {
-      console.error('Station Data Error:', {
-        message: error.message,
-        status: error.response?.status,
-        data: error.response?.data,
-      })
       throw error
     }
   },
@@ -27,11 +22,6 @@ const stationService = {
       })
       return response.data
     } catch (error) {
-      console.error('Station by Courier ID Error:', {
-        message: error.message,
-        status: error.response?.status,
-        data: error.response?.data,
-      })
       throw error
     }
   },
