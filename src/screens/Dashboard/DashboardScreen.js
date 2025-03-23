@@ -57,7 +57,7 @@ const DashboardScreen = ({ navigation }) => {
 
         // Fetch courier data
         const courierData = await courierService.getCourierDataById(courierId)
-        console.log('dataCourier:', courierData)
+        // console.log('dataCourier:', courierData)
         dispatch(setCourier(courierData))
 
         // Fetch station data
@@ -83,7 +83,7 @@ const DashboardScreen = ({ navigation }) => {
         try {
           const transactionsData =
             await transactionService.getTransactionsByCourierId(courierId)
-          console.log('Transactions Data:', transactionsData)
+          // console.log('Transactions Data:', transactionsData)
           dispatch(setTransactions(transactionsData))
           setIsDataLoaded(true)
         } catch (err) {
