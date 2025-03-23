@@ -13,10 +13,16 @@ const TransactionCard = ({ transaction }) => {
 
   const getStatusStyle = () => {
     switch (transaction.transactionStatus) {
+      case 'PENDING':
+        return {
+          color: COLORS.darkGray,
+          text: 'Pending',
+          indicatorColor: COLORS.darkGray,
+        }
       case 'SCHEDULED':
         return {
           color: COLORS.warning,
-          text: 'Scheduled',
+          text: 'On Scheduled',
           indicatorColor: COLORS.warning,
         }
       case 'PROGRESS':
