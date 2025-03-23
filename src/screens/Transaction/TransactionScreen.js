@@ -1,5 +1,3 @@
-'use client'
-
 import { useState, useEffect } from 'react'
 import {
   View,
@@ -10,19 +8,81 @@ import {
   FlatList,
 } from 'react-native'
 import { styles } from './TransactionScreen.styles'
-import { transactions } from '../../data/DummyData/transactions'
 import TransactionCard from '../../components/TransactionCard'
 import { MaterialIcons } from '@expo/vector-icons'
 import { COLORS } from '../../shared/styles/colors'
+import transactionService from '../../services/transactionService'
+import { useDispatch, useSelector } from 'react-redux'
+import {
+  setTransactions,
+  setLoading,
+  setError,
+} from '../../store/slice/transactionSlice'
+import courierService from '../../services/courierService'
 
 const TransactionScreen = ({ route }) => {
   const initialTab = route.params?.initialTab || 'active'
   const [activeTab, setActiveTab] = useState(initialTab)
+  const dispatch = useDispatch()
+
+  const { courier, user } = useSelector((state) => state.courier)
+  const { transactions, loading, error } = useSelector(
+    (state) => state.transactions
+  )
+
+  console.log('Courier:', courier)
+  console.log('Transaction Courier ID:', transactions)
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        dispatch(setLoading())
+
+        // Cek apakah courier sudah ada, kalau belum fetch data courier
+        if (!courier && user?.courier?.id) {
+          const courierData = await courierService.getCourierDataById(
+            user?.courier?.id
+          )
+          dispatch(setCourier(courierData))
+        }
+
+        // Fetch transactions for the courier
+        const transactionsData =
+          await transactionService.getTransactionsByCourierId(user?.courier?.id)
+
+        // Log the fetched transactions data
+        console.log('Transactions Data:', transactionsData) // Log the fetched transactions data
+
+        dispatch(setTransactions(transactionsData))
+      } catch (err) {
+        console.error('Error fetching transactions:', err)
+        dispatch(setError('Failed to load transaction data'))
+      }
+    }
+
+    if (user?.courier?.id) {
+      fetchData()
+
+      // Polling every 5 seconds
+      const interval = setInterval(fetchData, 5000)
+
+      // Clean up when component unmounts
+      return () => clearInterval(interval)
+    }
+  }, [dispatch, user?.courier?.id, courier])
 
   const filteredTransactions = transactions.filter((transaction) => {
-    if (activeTab === 'active') return transaction.status === 'onProgress'
-    if (activeTab === 'completed') return transaction.status === 'completed'
-    if (activeTab === 'pending') return transaction.status === 'pending'
+    if (activeTab === 'active')
+      return (
+        transaction.transactionStatus === 'PROGRESS' ||
+        transaction.transactionStatus === 'PICKED'
+      )
+    if (activeTab === 'completed')
+      return transaction.transactionStatus === 'DONE'
+    if (activeTab === 'pending')
+      return (
+        transaction.transactionStatus === 'PENDING' ||
+        transaction.transactionStatus === 'SCHEDULED'
+      )
     return false
   })
 
@@ -68,6 +128,10 @@ const TransactionScreen = ({ route }) => {
       <Text style={styles.emptyText}>No {activeTab} transactions found</Text>
     </View>
   )
+
+  if (loading) {
+    return <Loading />
+  }
 
   return (
     <SafeAreaView style={styles.container}>
