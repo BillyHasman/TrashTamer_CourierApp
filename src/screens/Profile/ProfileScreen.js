@@ -17,32 +17,56 @@ import { styles } from './ProfileScreen.styles'
 import { MaterialIcons } from '@expo/vector-icons'
 import { COLORS } from '../../shared/styles/colors'
 import courierService from '../../services/courierService'
+import stationService from '../../services/stationService'
 import { setCourier } from '../../store/slice/courierSlice'
+import { setStation } from '../../store/slice/stationSlice'
 
 const ProfileScreen = ({ navigation }) => {
   const courier = useSelector((state) => state.courier.courier)
+  const station = useSelector((state) => state.station.station)
   const [signOutModalVisible, setSignOutModalVisible] = useState(false)
-  const [imageModalVisible, setImageModalVisible] = useState(false) // State untuk modal gambar
-
+  const [imageModalVisible, setImageModalVisible] = useState(false)
   const { user } = useSelector((state) => state.auth)
   const dispatch = useDispatch()
 
   useEffect(() => {
-    const fetchCourierData = async () => {
+    const fetchData = async () => {
       if (!user?.courier?.id) {
         return
       }
 
       try {
-        const data = await courierService.getCourierDataById(user.courier.id)
-        dispatch(setCourier(data))
+        // Fetch courier data
+        const courierData = await courierService.getCourierDataById(
+          user.courier.id
+        )
+        dispatch(setCourier(courierData))
+
+        // Fetch station data
+        try {
+          const stationData = await stationService.getStationByCourierId(
+            user.courier.id
+          )
+          if (stationData?.courier?.id === user.courier.id) {
+            dispatch(setStation(stationData))
+          } else {
+            dispatch(setStation(null))
+          }
+        } catch (err) {
+          if (err.response?.status === 404) {
+            console.warn('No station found for this courier')
+            dispatch(setStation(null))
+          } else {
+            console.log('Failed to fetch station data:', err)
+          }
+        }
       } catch (error) {
-        console.log('Failed to fetch courier data:', error)
+        console.log('Failed to fetch data:', error)
       }
     }
 
     if (user?.courier?.id) {
-      fetchCourierData()
+      fetchData()
     }
   }, [user, dispatch])
 
@@ -91,14 +115,16 @@ const ProfileScreen = ({ navigation }) => {
           >
             <Image
               source={{
-                uri: courier.imageUrl || 'https://via.placeholder.com/150',
+                uri: courier.imageUrl || 'https://placehold.co/800',
               }}
               style={styles.profileImage}
             />
           </TouchableOpacity>
 
           <Text style={styles.profileName}>{courier.fullName}</Text>
-          <Text style={styles.profileRole}>Courier</Text>
+          <Text style={styles.profileRole}>
+            x{station ? `Courier ${station.name} Station ` : 'Courier'}
+          </Text>
         </View>
 
         <View style={styles.infoSection}>

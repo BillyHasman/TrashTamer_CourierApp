@@ -72,6 +72,7 @@ export const styles = StyleSheet.create({
     color: COLORS.secondary,
     marginBottom: 4,
   },
+
   profileRole: {
     fontSize: 14,
     color: COLORS.darkGray,
