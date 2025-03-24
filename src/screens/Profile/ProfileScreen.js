@@ -12,19 +12,19 @@ import {
   ScrollView,
   Modal,
   ActivityIndicator,
-  spinner,
 } from 'react-native'
 import { styles } from './ProfileScreen.styles'
 import { MaterialIcons } from '@expo/vector-icons'
 import { COLORS } from '../../shared/styles/colors'
 import courierService from '../../services/courierService'
 import { setCourier } from '../../store/slice/courierSlice'
+
 const ProfileScreen = ({ navigation }) => {
   const courier = useSelector((state) => state.courier.courier)
   const [signOutModalVisible, setSignOutModalVisible] = useState(false)
+  const [imageModalVisible, setImageModalVisible] = useState(false) // State untuk modal gambar
 
   const { user } = useSelector((state) => state.auth)
-
   const dispatch = useDispatch()
 
   useEffect(() => {
@@ -85,14 +85,17 @@ const ProfileScreen = ({ navigation }) => {
         contentContainerStyle={styles.scrollContent}
       >
         <View style={styles.profileSection}>
-          <View style={styles.profileImageContainer}>
+          <TouchableOpacity
+            style={styles.profileImageContainer}
+            onPress={() => setImageModalVisible(true)}
+          >
             <Image
               source={{
                 uri: courier.imageUrl || 'https://via.placeholder.com/150',
               }}
               style={styles.profileImage}
             />
-          </View>
+          </TouchableOpacity>
 
           <Text style={styles.profileName}>{courier.fullName}</Text>
           <Text style={styles.profileRole}>Courier</Text>
@@ -202,6 +205,30 @@ const ProfileScreen = ({ navigation }) => {
               </TouchableOpacity>
             </View>
           </View>
+        </View>
+      </Modal>
+
+      {/* Image Preview Modal */}
+      <Modal
+        animationType='fade'
+        transparent={true}
+        visible={imageModalVisible}
+        onRequestClose={() => setImageModalVisible(false)}
+      >
+        <View style={styles.imageModalOverlay}>
+          <TouchableOpacity
+            style={styles.imageModalCloseButton}
+            onPress={() => setImageModalVisible(false)}
+          >
+            <MaterialIcons name='close' size={30} color={COLORS.white} />
+          </TouchableOpacity>
+          <Image
+            source={{
+              uri: courier.imageUrl || 'https://via.placeholder.com/150',
+            }}
+            style={styles.imageModalImage}
+            resizeMode='contain'
+          />
         </View>
       </Modal>
     </SafeAreaView>
