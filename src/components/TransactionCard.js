@@ -79,7 +79,6 @@ const TransactionCard = ({ transaction }) => {
 
   return (
     <TouchableOpacity style={styles.card} onPress={handlePress}>
-      {/* Header: Nama Pengguna dan Jumlah Item */}
       <View style={styles.header}>
         <Text style={styles.title}>
           Pickup {transaction.userResponse.fullName}'s Waste
@@ -90,7 +89,6 @@ const TransactionCard = ({ transaction }) => {
         </Text>
       </View>
 
-      {/* Informasi Tanggal dan Alamat */}
       <View style={styles.infoRow}>
         <MaterialIcons
           name='calendar-today'
@@ -106,13 +104,12 @@ const TransactionCard = ({ transaction }) => {
         </Text>
       </View>
 
-      {/* Status dengan Ikon */}
       <View style={styles.statusContainer}>
         <View
-          style={[
-            styles.statusIndicator,
-            { backgroundColor: statusStyle.indicatorColor },
-          ]}
+        // style={[
+        //   styles.statusIndicator,
+        //   { backgroundColor: statusStyle.indicatorColor },
+        // ]}
         />
         <MaterialIcons
           name={statusStyle.icon}
