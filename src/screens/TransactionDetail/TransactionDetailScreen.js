@@ -515,11 +515,6 @@ const TransactionDetailScreen = () => {
                 </View>
               </View>
 
-              <View style={styles.detailRow}>
-                <Text style={styles.detailLabel}>Point:</Text>
-                <Text style={styles.detailValue}>{detail.waste.point}</Text>
-              </View>
-
               <Text style={styles.detailDescription}>
                 {detail.waste.description}
               </Text>
