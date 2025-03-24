@@ -321,42 +321,49 @@ const TransactionDetailScreen = () => {
           color: COLORS.darkGray,
           text: 'Pending',
           indicatorColor: COLORS.darkGray,
+          icon: 'schedule',
         }
       case 'SCHEDULED':
         return {
           color: COLORS.warning,
           text: 'On Scheduled',
           indicatorColor: COLORS.warning,
+          icon: 'event',
         }
       case 'PROGRESS':
         return {
           color: COLORS.primary,
           text: 'In Progress',
           indicatorColor: COLORS.primary,
+          icon: 'pending-actions',
         }
       case 'PICKED':
         return {
           color: COLORS.info,
           text: 'Picked',
           indicatorColor: COLORS.info,
+          icon: 'local-shipping',
         }
       case 'DONE':
         return {
           color: COLORS.success,
           text: 'Completed',
           indicatorColor: COLORS.success,
+          icon: 'check-circle',
         }
       case 'REJECTED':
         return {
           color: COLORS.danger,
           text: 'Rejected',
           indicatorColor: COLORS.danger,
+          icon: 'cancel',
         }
       default:
         return {
           color: COLORS.darkGray,
           text: 'Unknown Status',
           indicatorColor: COLORS.darkGray,
+          icon: 'help',
         }
     }
   }
@@ -376,15 +383,12 @@ const TransactionDetailScreen = () => {
       <ScrollView style={styles.content}>
         <View style={styles.card}>
           <View style={styles.statusContainer}>
-            <View
-              style={[
-                styles.statusIndicator,
-                {
-                  backgroundColor: getStatusStyle(
-                    transactionData.transactionStatus
-                  ).indicatorColor,
-                },
-              ]}
+            <View />
+            <MaterialIcons
+              name={getStatusStyle(transactionData.transactionStatus).icon}
+              size={20}
+              color={getStatusStyle(transactionData.transactionStatus).color}
+              style={styles.statusIcon}
             />
             <Text
               style={[
@@ -399,43 +403,72 @@ const TransactionDetailScreen = () => {
               {getStatusStyle(transactionData.transactionStatus).text}
             </Text>
           </View>
+
           <Text style={styles.cardTitle}>User Information</Text>
 
+          {/* Full Name */}
           <View style={styles.infoRow}>
-            <Text style={styles.infoLabel}>Full Name:</Text>
-            <Text style={styles.infoValue}>
-              {transactionData.userResponse.fullName}
-            </Text>
+            <View style={styles.infoIconContainer}>
+              <MaterialIcons name='person' size={20} color={COLORS.primary} />
+            </View>
+            <View style={styles.infoContent}>
+              <Text style={styles.infoLabel}>Full Name</Text>
+              <Text style={styles.infoValue}>
+                {transactionData.userResponse.fullName}
+              </Text>
+            </View>
           </View>
 
+          {/* Address */}
           <View style={styles.infoRow}>
-            <Text style={styles.infoLabel}>Address:</Text>
-            <View style={styles.addressContainer}>
+            <View style={styles.infoIconContainer}>
+              <MaterialIcons
+                name='location-on'
+                size={20}
+                color={COLORS.primary}
+              />
+            </View>
+            <View style={styles.infoContent}>
+              <Text style={styles.infoLabel}>Address</Text>
               <Text style={styles.infoValue}>
                 {transactionData.pickUpAddress}
               </Text>
               <TouchableOpacity
+                style={styles.viewOnMapsButton}
                 onPress={() =>
                   openMap(transactionData.latitude, transactionData.longitude)
                 }
               >
+                <MaterialIcons name='map' size={16} color={COLORS.primary} />
                 <Text style={styles.viewOnMaps}>View on Maps</Text>
               </TouchableOpacity>
             </View>
           </View>
 
+          {/* Phone */}
           <View style={styles.infoRow}>
-            <Text style={styles.infoLabel}>Phone:</Text>
-            <Text style={styles.infoValue}>
-              {transactionData.userResponse.phoneNumber}
-            </Text>
+            <View style={styles.infoIconContainer}>
+              <MaterialIcons name='phone' size={20} color={COLORS.primary} />
+            </View>
+            <View style={styles.infoContent}>
+              <Text style={styles.infoLabel}>Phone</Text>
+              <Text style={styles.infoValue}>
+                {transactionData.userResponse.phoneNumber}
+              </Text>
+            </View>
           </View>
 
+          {/* Request Date */}
           <View style={styles.infoRow}>
-            <Text style={styles.infoLabel}>Request Date:</Text>
-            <Text style={styles.infoValue}>
-              {formatDate(transactionData.createdAt)}
-            </Text>
+            <View style={styles.infoIconContainer}>
+              <MaterialIcons name='event' size={20} color={COLORS.primary} />
+            </View>
+            <View style={styles.infoContent}>
+              <Text style={styles.infoLabel}>Request Date</Text>
+              <Text style={styles.infoValue}>
+                {formatDate(transactionData.createdAt)}
+              </Text>
+            </View>
           </View>
         </View>
 
