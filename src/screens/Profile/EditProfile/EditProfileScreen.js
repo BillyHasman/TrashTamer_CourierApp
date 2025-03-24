@@ -33,6 +33,8 @@ const EditProfileScreen = ({ route, navigation }) => {
   const [showDatePicker, setShowDatePicker] = useState(false)
   const [successModalVisible, setSuccessModalVisible] = useState(false)
   const [imagePickerModalVisible, setImagePickerModalVisible] = useState(false)
+  const [imageModalVisible, setImageModalVisible] = useState(false) // State untuk modal gambar
+  const [tempImageUri, setTempImageUri] = useState(null)
 
   const [formData, setFormData] = useState({
     fullname: profile?.fullName || '',
@@ -111,11 +113,40 @@ const EditProfileScreen = ({ route, navigation }) => {
         profile.id,
         updatedData
       )
-      dispatch(setCourier(data))
+
+      if (tempImageUri) {
+        setIsUploading(true)
+        const uri = tempImageUri
+        const fileName = uri.split('/').pop() || 'profile-image.jpg'
+        const match = /\.(\w+)$/.exec(fileName)
+        const type = match ? `image/${match[1]}` : 'image/jpeg'
+
+        const imageFormData = new FormData()
+        imageFormData.append('id', profile.id)
+        imageFormData.append('image', {
+          uri: Platform.OS === 'ios' ? uri.replace('file://', '') : uri,
+          name: fileName,
+          type,
+        })
+
+        await courierService.updateCourierPictureProfile(
+          profile.id,
+          imageFormData
+        )
+
+        setFormData((prevData) => ({
+          ...prevData,
+          profile_picture: uri,
+        }))
+      }
+
+      dispatch(setCourier({ ...data, imageUrl: tempImageUri || data.imageUrl }))
       setLoading(false)
+      setIsUploading(false)
       setSuccessModalVisible(true)
     } catch (error) {
       setLoading(false)
+      setIsUploading(false)
       Alert.alert('Update failed', 'There was an error updating your profile.')
     }
   }
@@ -142,7 +173,7 @@ const EditProfileScreen = ({ route, navigation }) => {
 
     let result
     const options = {
-      mediaTypes: ImagePicker.MediaTypeOptions.Images,
+      mediaTypes: 'images',
       allowsEditing: true,
       aspect: [1, 1],
       quality: 0.8,
@@ -155,41 +186,7 @@ const EditProfileScreen = ({ route, navigation }) => {
     }
 
     if (!result.canceled) {
-      setIsUploading(true)
-
-      const uri = result.assets[0].uri
-      const fileName = uri.split('/').pop() || 'profile-image.jpg'
-      const match = /\.(\w+)$/.exec(fileName)
-      const type = match ? `image/${match[1]}` : 'image/jpeg'
-
-      const formData = new FormData()
-      formData.append('id', profile.id)
-      formData.append('image', {
-        uri: Platform.OS === 'ios' ? uri.replace('file://', '') : uri,
-        name: fileName,
-        type,
-      })
-
-      try {
-        const response = await courierService.updateCourierPictureProfile(
-          profile.id,
-          formData
-        )
-
-        setFormData((prevData) => ({
-          ...prevData,
-          profile_picture: uri,
-        }))
-
-        Alert.alert('Success', 'Profile image updated successfully!')
-      } catch (error) {
-        Alert.alert(
-          'Error',
-          error.response?.data?.message || 'Failed to upload image'
-        )
-      } finally {
-        setIsUploading(false)
-      }
+      setTempImageUri(result.assets[0].uri)
     }
   }
 
@@ -205,7 +202,6 @@ const EditProfileScreen = ({ route, navigation }) => {
     <View style={styles.container}>
       <StatusBar barStyle='light-content' backgroundColor={COLORS.primary} />
 
-      {/* Header */}
       <View style={styles.header}>
         <TouchableOpacity
           style={styles.backButton}
@@ -221,20 +217,22 @@ const EditProfileScreen = ({ route, navigation }) => {
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}
       >
-        {/* Profile Image Section */}
         <View style={styles.profileImageSection}>
-          <View style={styles.profileImageContainer}>
+          <TouchableOpacity
+            style={styles.profileImageContainer}
+            onPress={() => setImageModalVisible(true)} // Buka modal saat gambar diklik
+          >
             {imageLoading ? (
               <View style={styles.loadingContainer}>
                 <ActivityIndicator size='small' color={COLORS.primary} />
               </View>
             ) : (
               <Image
-                source={{ uri: formData.profile_picture }}
+                source={{ uri: tempImageUri || formData.profile_picture }}
                 style={styles.profileImage}
               />
             )}
-          </View>
+          </TouchableOpacity>
 
           <TouchableOpacity
             style={styles.changePhotoButton}
@@ -248,7 +246,6 @@ const EditProfileScreen = ({ route, navigation }) => {
           </TouchableOpacity>
         </View>
 
-        {/* Form Section */}
         <View style={styles.formSection}>
           <View style={styles.formGroup}>
             <Text style={styles.label}>Full Name</Text>
@@ -370,13 +367,12 @@ const EditProfileScreen = ({ route, navigation }) => {
           </View>
         </View>
 
-        {/* Save Button */}
         <TouchableOpacity
           style={styles.saveButton}
           onPress={handleSubmit}
-          disabled={loading}
+          disabled={loading || isUploading}
         >
-          {loading ? (
+          {loading || isUploading ? (
             <ActivityIndicator size='small' color={COLORS.white} />
           ) : (
             <>
@@ -387,7 +383,6 @@ const EditProfileScreen = ({ route, navigation }) => {
         </TouchableOpacity>
       </ScrollView>
 
-      {/* Success Modal */}
       <Modal
         animationType='fade'
         transparent={true}
@@ -421,7 +416,6 @@ const EditProfileScreen = ({ route, navigation }) => {
         </View>
       </Modal>
 
-      {/* Image Picker Modal */}
       <Modal
         animationType='fade'
         transparent={true}
@@ -481,6 +475,28 @@ const EditProfileScreen = ({ route, navigation }) => {
               <Text style={styles.cancelButtonText}>Cancel</Text>
             </TouchableOpacity>
           </View>
+        </View>
+      </Modal>
+
+      {/* Image Preview Modal */}
+      <Modal
+        animationType='fade'
+        transparent={true}
+        visible={imageModalVisible}
+        onRequestClose={() => setImageModalVisible(false)}
+      >
+        <View style={styles.imageModalOverlay}>
+          <TouchableOpacity
+            style={styles.imageModalCloseButton}
+            onPress={() => setImageModalVisible(false)}
+          >
+            <MaterialIcons name='close' size={30} color={COLORS.white} />
+          </TouchableOpacity>
+          <Image
+            source={{ uri: tempImageUri || formData.profile_picture }}
+            style={styles.imageModalImage}
+            resizeMode='contain'
+          />
         </View>
       </Modal>
     </View>
