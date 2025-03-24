@@ -3,22 +3,23 @@
 import { useState } from 'react'
 import { useDispatch } from 'react-redux'
 import { setCredentials } from '../../store/slice/authSlice'
-import { Alert, ActivityIndicator } from 'react-native'
-import authService from '../../services/authService'
-import { MaterialIcons } from '@expo/vector-icons'
-import { styles } from './LoginScreen.styles'
-import { COLORS } from '../../shared/styles/colors'
 import {
+  ActivityIndicator,
+  Modal,
   View,
   Text,
-  TextInput,
   TouchableOpacity,
+  TextInput,
   Image,
   StatusBar,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
 } from 'react-native'
+import authService from '../../services/authService'
+import { MaterialIcons } from '@expo/vector-icons'
+import { styles } from './LoginScreen.styles'
+import { COLORS } from '../../shared/styles/colors'
 import courierService from '../../services/courierService'
 
 const LoginScreen = ({ navigation }) => {
@@ -26,47 +27,59 @@ const LoginScreen = ({ navigation }) => {
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   const [isLoading, setIsLoading] = useState(false)
+  const [errorModalVisible, setErrorModalVisible] = useState(false)
+  const [errorMessage, setErrorMessage] = useState('')
   const dispatch = useDispatch()
 
   const handleLogin = async () => {
-    if (!username.trim()) {
-      alert('Please enter your username')
+    const trimmedUsername = username.trim()
+    const trimmedPassword = password.trim()
+
+    if (!trimmedUsername) {
+      setErrorMessage('Please enter your username')
+      setErrorModalVisible(true)
       return
     }
-    if (!password.trim()) {
-      alert('Please enter your password')
+    if (!trimmedPassword) {
+      setErrorMessage('Please enter your password')
+      setErrorModalVisible(true)
       return
     }
 
     setIsLoading(true)
 
     try {
-      const token = await authService.login(username, password)
+      const token = await authService.login(trimmedUsername, trimmedPassword)
 
       const courierData = await courierService.getCourierData()
       const courier = courierData.find(
         (item) =>
-          item.userAccount.username === username &&
+          item.userAccount.username === trimmedUsername &&
           item.userAccount.userRole === 'COURIER'
       )
 
       if (!courier) {
         setIsLoading(false)
-        Alert.alert(
-          'Login failed',
+        setErrorMessage(
           'You do not have the required role to access this application.'
         )
+        setErrorModalVisible(true)
         return
       }
 
-      const user = { username, role: courier.userAccount.userRole, courier }
+      const user = {
+        username: trimmedUsername,
+        role: courier.userAccount.userRole,
+        courier,
+      }
       dispatch(setCredentials({ token, user }))
 
       setIsLoading(false)
       navigation.replace('Main')
     } catch (error) {
       setIsLoading(false)
-      Alert.alert('Login failed', 'Please check your credentials and try again')
+      setErrorMessage('Invalid username or password')
+      setErrorModalVisible(true)
     }
   }
 
@@ -141,7 +154,7 @@ const LoginScreen = ({ navigation }) => {
             </TouchableOpacity>
           </View>
           <View style={styles.forgotPasswordContainer}>
-            <Text style={styles.forgotPasswordText}>Forgot Password?</Text>
+            {/* <Text style={styles.forgotPasswordText}>Forgot Password?</Text> */}
           </View>
           <TouchableOpacity
             style={styles.loginButton}
@@ -156,6 +169,30 @@ const LoginScreen = ({ navigation }) => {
           </TouchableOpacity>
         </View>
       </ScrollView>
+
+      {/* Error Modal */}
+      <Modal
+        animationType='fade'
+        transparent={true}
+        visible={errorModalVisible}
+        onRequestClose={() => setErrorModalVisible(false)}
+      >
+        <View style={styles.modalOverlay}>
+          <View style={styles.modalContainer}>
+            <View style={styles.errorIconContainer}>
+              <MaterialIcons name='error' size={50} color={COLORS.white} />
+            </View>
+            <Text style={styles.modalTitle}>Login Failed</Text>
+            <Text style={styles.modalMessage}>{errorMessage}</Text>
+            <TouchableOpacity
+              style={styles.modalButton}
+              onPress={() => setErrorModalVisible(false)}
+            >
+              <Text style={styles.modalButtonText}>OK</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
     </KeyboardAvoidingView>
   )
 }
