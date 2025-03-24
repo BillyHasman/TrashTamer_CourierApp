@@ -1,7 +1,7 @@
 import { createSlice } from '@reduxjs/toolkit'
 
 const initialState = {
-  transactions: [], // Pastikan transaksi memiliki array kosong sebagai nilai default
+  transactions: [],
   loading: false,
   error: null,
 }
@@ -23,12 +23,24 @@ const transactionSlice = createSlice({
       state.loading = false
       state.error = action.payload
     },
+    updateTransactionStatus: (state, action) => {
+      const updatedTransactions = state.transactions.map((transaction) =>
+        transaction.id === action.payload.transactionId
+          ? { ...transaction, transactionStatus: action.payload.status }
+          : transaction
+      )
+      state.transactions = updatedTransactions
+    },
   },
 })
 
 const transactionReducer = transactionSlice.reducer
 
-export const { setTransactions, setLoading, setError } =
-  transactionSlice.actions
+export const {
+  setTransactions,
+  setLoading,
+  setError,
+  updateTransactionStatus,
+} = transactionSlice.actions
 
 export default transactionReducer
