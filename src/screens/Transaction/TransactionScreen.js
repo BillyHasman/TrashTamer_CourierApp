@@ -144,7 +144,7 @@ const TransactionScreen = ({ route }) => {
       <View style={styles.tabContainer}>
         {renderTabButton('pending', 'Pending', 'schedule')}
         {renderTabButton('active', 'Active', 'pending-actions')}
-        {renderTabButton('completed', 'Completed', 'check-circle')}
+        {renderTabButton('completed', 'Complete', 'check-circle')}
       </View>
 
       <View style={styles.content}>
