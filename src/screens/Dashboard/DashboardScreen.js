@@ -114,7 +114,7 @@ const DashboardScreen = ({ navigation }) => {
         t.transactionStatus === 'PICKED' ||
         t.transactionStatus === 'SCHEDULED'
     ) || []
-  ).sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)) // Urutkan dari terbaru ke terlama
+  ).sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
 
   const completedTransactions =
     transactions?.filter((t) => t.transactionStatus === 'DONE') || []

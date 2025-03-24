@@ -69,14 +69,14 @@ export const styles = StyleSheet.create({
   },
   infoRow: {
     flexDirection: 'row',
-    alignItems: 'flex-start', // Align items to top for better spacing with "View on Maps"
+    alignItems: 'flex-start',
     marginBottom: 12,
   },
   infoIconContainer: {
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: 'rgba(2, 106, 117, 0.1)', // Warna latar belakang ikon
+    backgroundColor: 'rgba(2, 106, 117, 0.1)',
     justifyContent: 'center',
     alignItems: 'center',
     marginRight: 12,

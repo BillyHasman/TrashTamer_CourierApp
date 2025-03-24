@@ -262,7 +262,6 @@ export const styles = StyleSheet.create({
     fontWeight: '500',
     color: COLORS.darkGray,
   },
-  // Image Modal styles
   imageModalOverlay: {
     flex: 1,
     backgroundColor: 'rgba(0, 0, 0, 0.8)',

@@ -158,7 +158,6 @@ export const styles = StyleSheet.create({
     fontSize: 16,
     marginLeft: 8,
   },
-  // Modal styles (Sign Out)
   modalOverlay: {
     flex: 1,
     backgroundColor: 'rgba(0, 0, 0, 0.5)',
@@ -230,7 +229,6 @@ export const styles = StyleSheet.create({
     fontWeight: 'bold',
     color: COLORS.white,
   },
-  // Image Modal styles
   imageModalOverlay: {
     flex: 1,
     backgroundColor: 'rgba(0, 0, 0, 0.8)',

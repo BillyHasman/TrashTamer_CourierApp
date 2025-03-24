@@ -19,8 +19,7 @@ import {
   setError,
 } from '../../store/slice/transactionSlice'
 import courierService from '../../services/courierService'
-import Loading from '../../shared/components/Loading/Loading' // Pastikan Loading diimpor
-
+import Loading from '../../shared/components/Loading/Loading'
 const TransactionScreen = ({ route }) => {
   const initialTab = route.params?.initialTab || 'active'
   const [activeTab, setActiveTab] = useState(initialTab)
@@ -77,7 +76,7 @@ const TransactionScreen = ({ route }) => {
         return transaction.transactionStatus === 'PENDING'
       return false
     }) || []
-  ).sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)) // Urutkan dari terbaru ke terlama
+  ).sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
 
   const totalTransactions = transactions.length
 
