@@ -39,9 +39,9 @@ const TransactionCard = ({ transaction }) => {
         }
       case 'PROGRESS':
         return {
-          color: COLORS.primary,
+          color: COLORS.warning,
           text: 'In Progress',
-          indicatorColor: COLORS.primary,
+          indicatorColor: COLORS.warning,
           icon: 'pending-actions',
         }
       case 'PICKED':
