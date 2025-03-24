@@ -6,7 +6,7 @@ export const COLORS = {
   gray: '#F5F5F5',
   lightGray: '#E0E0E0',
   darkGray: '#757575',
-  success: '#14a719',
+  success: '#026A75',
   danger: '#F44336',
   warning: '#d0a216',
   info: '#1e75bc',
