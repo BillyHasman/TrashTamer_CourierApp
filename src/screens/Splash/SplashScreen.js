@@ -65,7 +65,7 @@ const SplashScreen = ({ navigation }) => {
 
         <Animated.View style={{ opacity: textOpacity }}>
           <Text style={styles.title}>TrashTamer</Text>
-          <Text style={styles.subtitle}>Manage Waste Efficiently</Text>
+          <Text style={styles.subtitle}>Tame Your Trash, Save The Earth</Text>
         </Animated.View>
       </View>
 
