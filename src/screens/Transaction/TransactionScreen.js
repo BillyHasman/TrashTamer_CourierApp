@@ -19,6 +19,7 @@ import {
   setError,
 } from '../../store/slice/transactionSlice'
 import courierService from '../../services/courierService'
+import Loading from '../../shared/components/Loading/Loading' // Pastikan Loading diimpor
 
 const TransactionScreen = ({ route }) => {
   const initialTab = route.params?.initialTab || 'active'
@@ -30,14 +31,11 @@ const TransactionScreen = ({ route }) => {
     (state) => state.transactions
   )
 
-  console.log('Courier:', courier)
-  console.log('Transaction Courier ID:', transactions)
   useEffect(() => {
     const fetchData = async () => {
       try {
         dispatch(setLoading())
 
-        // Cek apakah courier sudah ada, kalau belum fetch data courier
         if (!courier && user?.courier?.id) {
           const courierData = await courierService.getCourierDataById(
             user?.courier?.id
@@ -49,12 +47,8 @@ const TransactionScreen = ({ route }) => {
         const transactionsData =
           await transactionService.getTransactionsByCourierId(user?.courier?.id)
 
-        // Log the fetched transactions data
-        console.log('Transactions Data:', transactionsData) // Log the fetched transactions data
-
         dispatch(setTransactions(transactionsData))
       } catch (err) {
-        console.error('Error fetching transactions:', err)
         dispatch(setError('Failed to load transaction data'))
       }
     }
@@ -62,29 +56,28 @@ const TransactionScreen = ({ route }) => {
     if (user?.courier?.id) {
       fetchData()
 
-      // Polling every 5 seconds
       const interval = setInterval(fetchData, 5000)
 
-      // Clean up when component unmounts
       return () => clearInterval(interval)
     }
   }, [dispatch, user?.courier?.id, courier])
 
-  const filteredTransactions = transactions.filter((transaction) => {
-    if (activeTab === 'active')
-      return (
-        transaction.transactionStatus === 'PROGRESS' ||
-        transaction.transactionStatus === 'PICKED'
-      )
-    if (activeTab === 'completed')
-      return transaction.transactionStatus === 'DONE'
-    if (activeTab === 'pending')
-      return (
-        transaction.transactionStatus === 'PENDING' ||
-        transaction.transactionStatus === 'SCHEDULED'
-      )
-    return false
-  })
+  const filteredTransactions = (
+    transactions.filter((transaction) => {
+      if (activeTab === 'active') {
+        return (
+          transaction.transactionStatus === 'PROGRESS' ||
+          transaction.transactionStatus === 'PICKED' ||
+          transaction.transactionStatus === 'SCHEDULED'
+        )
+      }
+      if (activeTab === 'completed')
+        return transaction.transactionStatus === 'DONE'
+      if (activeTab === 'pending')
+        return transaction.transactionStatus === 'PENDING'
+      return false
+    }) || []
+  ).sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)) // Urutkan dari terbaru ke terlama
 
   const totalTransactions = transactions.length
 

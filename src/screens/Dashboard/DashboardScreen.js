@@ -57,7 +57,6 @@ const DashboardScreen = ({ navigation }) => {
 
         // Fetch courier data
         const courierData = await courierService.getCourierDataById(courierId)
-        // console.log('dataCourier:', courierData)
         dispatch(setCourier(courierData))
 
         // Fetch station data
@@ -83,7 +82,6 @@ const DashboardScreen = ({ navigation }) => {
         try {
           const transactionsData =
             await transactionService.getTransactionsByCourierId(courierId)
-          // console.log('Transactions Data:', transactionsData)
           dispatch(setTransactions(transactionsData))
           setIsDataLoaded(true)
         } catch (err) {
@@ -107,16 +105,16 @@ const DashboardScreen = ({ navigation }) => {
 
   // Filter transactions based on status
   const pendingTransactions =
-    transactions?.filter(
-      (t) =>
-        t.transactionStatus === 'PENDING' || t.transactionStatus === 'SCHEDULED'
-    ) || []
+    transactions?.filter((t) => t.transactionStatus === 'PENDING') || []
 
-  const activeTransactions =
+  const activeTransactions = (
     transactions?.filter(
       (t) =>
-        t.transactionStatus === 'PROGRESS' || t.transactionStatus === 'PICKED'
+        t.transactionStatus === 'PROGRESS' ||
+        t.transactionStatus === 'PICKED' ||
+        t.transactionStatus === 'SCHEDULED'
     ) || []
+  ).sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)) // Urutkan dari terbaru ke terlama
 
   const completedTransactions =
     transactions?.filter((t) => t.transactionStatus === 'DONE') || []
