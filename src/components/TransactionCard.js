@@ -7,11 +7,20 @@ import { MaterialIcons } from '@expo/vector-icons'
 
 const formatDate = (isoDate) => {
   const date = new Date(isoDate)
-  return date.toLocaleDateString('en-GB', {
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-  })
+
+  const day = date.getDate()
+  const month = date.toLocaleString('en-US', { month: 'short' })
+  const year = date.getFullYear()
+  const formattedDate = `${day} ${month}, ${year}`
+
+  const timeOptions = {
+    hour: 'numeric',
+    minute: '2-digit',
+    hour12: true,
+  }
+  const formattedTime = date.toLocaleTimeString('en-US', timeOptions)
+
+  return `${formattedDate} - ${formattedTime}`
 }
 
 const TransactionCard = ({ transaction }) => {

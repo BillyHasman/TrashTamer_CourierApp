@@ -10,7 +10,7 @@ import {
   StatusBar,
 } from 'react-native'
 import { styles } from './DashboardScreen.styles'
-import { MaterialIcons } from '@expo/vector-icons'
+import { MaterialIcons, MaterialCommunityIcons } from '@expo/vector-icons'
 import TransactionCard from '../../components/TransactionCard'
 import courierService from '../../services/courierService'
 import stationService from '../../services/stationService'
@@ -160,9 +160,9 @@ const DashboardScreen = ({ navigation }) => {
             <Text style={styles.greeting}>{greeting},</Text>
             <Text style={styles.courierName}>{courier.fullName}</Text>
             <View style={styles.locationContainer}>
-              <MaterialIcons
-                name='location-on'
-                size={16}
+              <MaterialCommunityIcons
+                name='warehouse'
+                size={24}
                 color={COLORS.white}
               />
               <Text style={styles.locationText}>
