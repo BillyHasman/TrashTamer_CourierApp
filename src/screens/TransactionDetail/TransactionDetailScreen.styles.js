@@ -58,6 +58,18 @@ export const styles = StyleSheet.create({
     color: COLORS.black,
     fontWeight: '500',
   },
+  addressContainer: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  viewOnMaps: {
+    fontSize: 14,
+    color: COLORS.primary,
+    fontWeight: '500',
+    textDecorationLine: 'underline',
+  },
   statusContainer: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -114,10 +126,6 @@ export const styles = StyleSheet.create({
     justifyContent: 'space-between',
     marginBottom: 12,
   },
-  labelWithIcon: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
   detailLabel: {
     fontSize: 14,
     color: COLORS.darkGray,
@@ -168,11 +176,42 @@ export const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'center',
   },
+  uploadButton: {
+    backgroundColor: COLORS.secondary,
+    borderRadius: 8,
+    paddingVertical: 14,
+    marginBottom: 10,
+    alignItems: 'center',
+    flexDirection: 'row',
+    justifyContent: 'center',
+  },
   submitButtonText: {
     color: COLORS.white,
     fontSize: 16,
     fontWeight: 'bold',
     marginLeft: 8,
+  },
+  disabledButton: {
+    backgroundColor: COLORS.darkGray,
+  },
+  imagePreviewContainer: {
+    alignItems: 'center',
+    marginBottom: 10,
+  },
+  imagePreview: {
+    width: 200,
+    height: 200,
+    borderRadius: 8,
+  },
+  fullScreenImageContainer: {
+    flex: 1,
+    backgroundColor: COLORS.black,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  fullScreenImage: {
+    width: '100%',
+    height: '100%',
   },
   modalOverlay: {
     flex: 1,
@@ -182,61 +221,62 @@ export const styles = StyleSheet.create({
   },
   modalContainer: {
     backgroundColor: COLORS.white,
-    borderRadius: 12,
+    borderRadius: 20,
+    width: '85%',
     padding: 20,
-    width: '80%',
+    alignItems: 'center',
     shadowColor: COLORS.black,
     shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.2,
+    shadowOpacity: 0.25,
     shadowRadius: 4,
     elevation: 5,
   },
-  modalHeader: {
-    flexDirection: 'row',
+  successIconContainer: {
+    width: 80,
+    height: 80,
+    borderRadius: 40,
+    backgroundColor: COLORS.success,
+    justifyContent: 'center',
     alignItems: 'center',
-    marginBottom: 12,
+    marginBottom: 20,
+  },
+  errorIconContainer: {
+    width: 80,
+    height: 80,
+    borderRadius: 40,
+    backgroundColor: COLORS.danger,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: 20,
   },
   modalTitle: {
-    fontSize: 18,
+    fontSize: 20,
     fontWeight: 'bold',
-    color: COLORS.secondary,
-    marginLeft: 10,
+    color: COLORS.black,
+    marginBottom: 10,
   },
-  modalText: {
+  modalMessage: {
     fontSize: 14,
     color: COLORS.darkGray,
+    textAlign: 'center',
     marginBottom: 20,
     lineHeight: 20,
   },
-  modalButtons: {
-    flexDirection: 'row',
-    justifyContent: 'flex-end',
-  },
   modalButton: {
-    paddingVertical: 8,
-    paddingHorizontal: 12,
-    borderRadius: 6,
-    marginLeft: 10,
-  },
-  modalCancelButton: {
-    backgroundColor: COLORS.lightGray,
-  },
-  modalCancelText: {
-    color: COLORS.darkGray,
-    fontWeight: '500',
-  },
-  modalDeleteButton: {
-    backgroundColor: COLORS.danger,
-  },
-  modalDeleteText: {
-    color: COLORS.white,
-    fontWeight: '500',
-  },
-  modalSubmitButton: {
     backgroundColor: COLORS.primary,
+    borderRadius: 8,
+    paddingVertical: 12,
+    paddingHorizontal: 30,
+    alignItems: 'center',
   },
-  modalSubmitText: {
+  modalButtonText: {
+    fontSize: 16,
+    fontWeight: 'bold',
     color: COLORS.white,
-    fontWeight: '500',
+  },
+  modalButtonContainer: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    width: '100%',
   },
 })
