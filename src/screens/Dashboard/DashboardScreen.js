@@ -166,7 +166,7 @@ const DashboardScreen = ({ navigation }) => {
                 color={COLORS.white}
               />
               <Text style={styles.locationText}>
-                {station ? `${station.name} Station` : 'No Station Assigned'}
+                {station ? `${station.name}` : 'No Station Assigned'}
               </Text>
             </View>
           </View>

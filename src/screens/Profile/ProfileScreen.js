@@ -123,7 +123,7 @@ const ProfileScreen = ({ navigation }) => {
 
           <Text style={styles.profileName}>{courier.fullName}</Text>
           <Text style={styles.profileRole}>
-            x{station ? `Courier ${station.name} Station ` : 'Courier'}
+            {station ? `Courier ${station.name}` : 'New Courier'}
           </Text>
         </View>
 
