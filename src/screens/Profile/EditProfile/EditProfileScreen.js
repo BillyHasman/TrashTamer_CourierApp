@@ -205,7 +205,7 @@ const EditProfileScreen = ({ route, navigation }) => {
       <View style={styles.header}>
         <TouchableOpacity
           style={styles.backButton}
-          onPress={() => navigation.goBack()}
+          onPress={() => navigation.navigate('Main', { screen: 'Profile' })}
         >
           <MaterialIcons name='arrow-back' size={24} color={COLORS.white} />
         </TouchableOpacity>
