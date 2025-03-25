@@ -38,14 +38,6 @@ const apiClient = async ({ method, url, data = null }) => {
     return response.data
   } catch (error) {
     console.log('API Client Error:', error.message)
-    if (error.response) {
-      console.log('Response Data:', error.response.data)
-      console.log('Response Status:', error.response.status)
-    } else if (error.request) {
-      console.log('Request:', error.request)
-    } else {
-      console.log('Error Config:', error.config)
-    }
     throw error
   }
 }

@@ -46,7 +46,6 @@ const transactionService = {
           weight,
         },
       })
-      console.log('update transaction detail: ', response)
       return response.data
     } catch (error) {
       throw error
