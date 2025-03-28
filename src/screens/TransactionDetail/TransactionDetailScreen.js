@@ -67,7 +67,7 @@ const TransactionDetailScreen = () => {
   const [pendingWeights, setPendingWeights] = useState({})
   const [uploadedImage, setUploadedImage] = useState(null)
   const [timelineImageUrl, setTimelineImageUrl] = useState(null)
-  const [fullScreenImageUri, setFullScreenImageUri] = useState(null) // Hanya satu state untuk fullscreen
+  const [fullScreenImageUri, setFullScreenImageUri] = useState(null)
   const [successModalVisible, setSuccessModalVisible] = useState(false)
   const [errorModalVisible, setErrorModalVisible] = useState(false)
   const [modalMessage, setModalMessage] = useState('')
@@ -167,7 +167,7 @@ const TransactionDetailScreen = () => {
     }
     const result = await ImagePicker.launchCameraAsync({
       mediaTypes: 'images',
-      quality: 1,
+      quality: 0.4,
     })
     if (!result.canceled) setUploadedImage(result.assets[0].uri)
   }
