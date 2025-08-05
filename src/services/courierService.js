@@ -1,0 +1,62 @@
+import apiClient from './apiClient'
+
+const courierService = {
+  getCourierData: async () => {
+    try {
+      const response = await apiClient({
+        method: 'get',
+        url: '/courier',
+      })
+      return response.data
+    } catch (error) {
+      throw error
+    }
+  },
+
+  getCourierDataById: async (id) => {
+    try {
+      const response = await apiClient({
+        method: 'get',
+        url: `/courier/${id}`,
+      })
+      return response.data
+    } catch (error) {
+      throw error
+    }
+  },
+
+  updateCourierProfile: async (id, updatedData) => {
+    try {
+      const response = await apiClient({
+        method: 'put',
+        url: '/courier',
+        data: updatedData,
+      })
+      return response.data
+    } catch (error) {
+      console.error(
+        'Update Courier Profile Error:',
+        error.response?.data || error.message
+      )
+      throw error
+    }
+  },
+
+  updateCourierPictureProfile: async (id, imageData) => {
+    try {
+      const response = await apiClient({
+        method: 'patch',
+        url: '/courier/upload',
+        data: imageData,
+        headers: {
+          'Content-Type': 'multipart/form-data',
+        },
+      })
+      return response
+    } catch (error) {
+      throw error
+    }
+  },
+}
+
+export default courierService
