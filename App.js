@@ -1,20 +1,33 @@
-import { StatusBar } from 'expo-status-bar'
-import { StyleSheet, Text, View } from 'react-native'
+import { Provider } from 'react-redux'
+import AppNavigator from './src/navigation/AppNavigator'
+import { store } from './src/store/store'
+import { useFonts, Poppins_400Regular } from '@expo-google-fonts/poppins'
+import { Text } from 'react-native'
+import React, { useEffect } from 'react'
 
-export default function App() {
+const App = () => {
+  const [fontsLoaded] = useFonts({
+    Poppins_400Regular,
+  })
+
+  useEffect(() => {
+    if (fontsLoaded) {
+      const originalRender = Text.render
+      Text.render = function (props) {
+        const { style, ...rest } = props
+        return originalRender.call(this, {
+          ...rest,
+          style: [{ fontFamily: 'Poppins_400Regular' }, style],
+        })
+      }
+    }
+  }, [fontsLoaded])
+
   return (
-    <View style={styles.container}>
-      <Text>Open up App.js to start working on your app!</Text>
-      <StatusBar style='auto' />
-    </View>
+    <Provider store={store}>
+      <AppNavigator />
+    </Provider>
   )
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#fff',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-})
+export default App
